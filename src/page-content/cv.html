@@ -2,15 +2,15 @@
   <p class="section-eyebrow">Curriculum Vitae</p>
   <h2>Richard CHEAM</h2>
   <p class="section-description">
-    AI Engineer apprentice with experience in applied machine learning and research across speech, NLP/LLMs, and computer vision. I am open to a wide range of AI applications and motivated in roles that allow me to contribute to research, applied development, or both.
+    AI/ML engineer based in Paris, working across speech AI, LLM inference and deep learning research. I want to advance the state of the art in AI and build things that make a difference.
   </p>
 </section>
 
 <section class="section-block cv-target-block" data-reveal>
   <article class="premium-card cv-target-card" data-reveal>
     <p class="section-eyebrow">Target Role</p>
-    <h3 class="card-title">Data Scientist / ML-AI Engineer</h3>
-    <p class="card-summary">Start from Oct 2026 · Location: Paris (open to relocation) · Full-time CDI/CDD</p>
+    <h3 class="card-title">ML / AI Engineer · Research Engineer</h3>
+    <p class="card-summary">Available now · Paris (open to relocation) · Full-time CDI</p>
   </article>
 </section>
 
@@ -21,38 +21,55 @@
   </header>
   <div class="cv-experience-list">
     <article class="premium-card cv-role-card" data-reveal>
-      <p class="card-meta">Sep 2025 - Present · Renault</p>
-      <h3 class="card-title">AI Engineer Apprentice</h3>
+      <p class="card-meta">Sep 2025 – Sep 2026 · Renault Group, Upstream Innovation &amp; Emerging Technologies</p>
+      <h3 class="card-title">AI Engineer</h3>
+      <p class="cv-group">Speech AI</p>
       <ul class="cv-list">
-        <li>Built and deployed a real-time speech-to-speech pipeline using streaming inference, sustaining low-latency behavior across 1 production speech workflow.</li>
-        <li>Implemented podcast generation and recommendation features in a second AI workstream, covering 2 product-facing audio workflows.</li>
-        <li>Fine-tuned speech models under deployment constraints, improving model readiness over 6+ months of continuous iteration.</li>
+        <li>Developed an end-to-end context-aware voice-assistant prototype integrating speech recognition, audio-context fusion, LLM dialogue orchestration and streaming speech synthesis, with emotion and ambient-sound signals guiding responses and adaptive spoken delivery.</li>
+        <li>Optimised speech-model inference for cascaded voice assistants, with streaming synthesis for low-latency interaction and quantisation to reduce memory requirements.</li>
+        <li>Developed a pipeline for adapting pretrained speech models through LoRA fine-tuning, covering training-data preparation and speaker-adaptation experiments.</li>
+        <li>Built an extensible evaluation framework for speech-synthesis models, standardising model integration and benchmarks for speech quality, intelligibility and inference performance; applied it to seven open models.</li>
+      </ul>
+      <p class="cv-group">Agents &amp; multimodal</p>
+      <ul class="cv-list">
+        <li>Designed and implemented a multimodal service that lets text-only LLM applications interpret screenshots, images and PDFs through MCP.</li>
+      </ul>
+      <p class="cv-group">LLM inference</p>
+      <ul class="cv-list">
+        <li>Delivered self-hosted LLM services for internal AI-assisted development, serving successive open-weight models (DeepSeek, MiMo, GLM).</li>
+        <li>Adapted research-inspired (SuperInfer) scheduling and memory-management methods in vLLM for concurrent, long-context requests on two GH200 GPUs; the resulting serving profile increased throughput by 32–82% over standard vLLM across matched benchmarks.</li>
+      </ul>
+      <p class="cv-group">Prototyping &amp; deployment</p>
+      <ul class="cv-list">
+        <li>Containerised and deployed AI services on GCP VMs and Kubernetes, giving the team remote application and API access for testing and demonstrations.</li>
       </ul>
     </article>
 
     <article class="premium-card cv-role-card" data-reveal>
-      <p class="card-meta">May 2025 - Sep 2025 · Laboratoire IBISC</p>
-      <h3 class="card-title">AI Research Intern</h3>
+      <p class="card-meta">May 2025 – Sep 2025 · IBISC Laboratory</p>
+      <h3 class="card-title">Deep Learning Research Intern</h3>
       <ul class="cv-list">
-        <li>Designed a VeLO benchmarking pipeline with LibMOON solvers, delivering a 5-month large-scale evaluation framework for multi-objective optimization.</li>
-        <li>Integrated VeLO into the PHN framework, combining 2 optimization components to improve baseline performance.</li>
+        <li>Implemented and evaluated learned optimisation methods in reproducible JAX/Flax training pipelines; VeLO matched or exceeded tuned conventional optimisers on three of four vision datasets.</li>
+        <li>Extended Pareto Hypernetworks (PHNs) with learned optimisation to generate a continuous family of solutions balancing competing objectives; improved Pareto-front quality on dSprites relative to Adam, at higher training cost.</li>
       </ul>
     </article>
 
     <article class="premium-card cv-role-card" data-reveal>
-      <p class="card-meta">Jun 2024 - Aug 2024 · ENSIIE</p>
+      <p class="card-meta">Jun 2024 – Aug 2024 · ENSIIE</p>
       <h3 class="card-title">Data Science Research Intern</h3>
       <ul class="cv-list">
-        <li>Built reusable preprocessing modules for ELSA longitudinal data, structuring and cleaning 18 years of survey waves into analysis-ready datasets.</li>
-        <li>Implemented a frailty-index and trajectory-analysis pipeline (57 variables, 8,000+ participants), producing reproducible cohort insights in a 3-month internship.</li>
+        <li>Built reusable Python ETL pipelines combining nine survey waves into analysis-ready longitudinal datasets, mapping 14,000+ variables and resolving missing values and inconsistencies across waves.</li>
+        <li>Used the datasets to compute frailty scores for 8,231 participants from health, functioning and cognition data and compare health trajectories across demographic and socioeconomic groups.</li>
+        <li>Built a RAG retrieval component over the internship repository’s notebooks, scripts and variable dictionaries using SQLite FTS5, reranking and source references.</li>
       </ul>
     </article>
 
     <article class="premium-card cv-role-card" data-reveal>
-      <p class="card-meta">May 2023 - Jul 2023 · Paris Partners Softwares</p>
+      <p class="card-meta">May 2023 – Jul 2023 · Paris Partners Softwares</p>
       <h3 class="card-title">Full Stack Web Application Developer</h3>
       <ul class="cv-list">
-        <li>Developed a role-based project monitoring platform, delivering 1 production web application in 3 months to improve project visibility and turnaround.</li>
+        <li>Co-designed and developed an internal project-management application, defining its architecture and PostgreSQL schema and implementing the Vue.js interface.</li>
+        <li>Implemented role-based dashboards and administration workflows through Laravel APIs, so employees reach their projects and administrators manage membership and permissions.</li>
       </ul>
     </article>
   </div>
@@ -65,37 +82,74 @@
   </header>
   <div class="cv-skills-grid">
     <article class="premium-card" data-reveal>
-      <h3 class="card-title">ML and Research</h3>
+      <h3 class="card-title">Machine learning</h3>
       <div class="skills-cloud">
         <span class="tag">PyTorch</span>
-        <span class="tag">scikit-learn</span>
         <span class="tag">JAX/Flax</span>
-        <span class="tag">Hugging Face</span>
-        <span class="tag">LangChain</span>
-        <span class="tag">PyMC</span>
+        <span class="tag">scikit-learn</span>
+        <span class="tag">Hugging Face Transformers</span>
+        <span class="tag">Unsloth</span>
       </div>
     </article>
     <article class="premium-card" data-reveal>
-      <h3 class="card-title">Data and MLOps</h3>
+      <h3 class="card-title">LLM applications &amp; agents</h3>
       <div class="skills-cloud">
-        <span class="tag">NumPy</span>
+        <span class="tag">LangChain/LangGraph</span>
+        <span class="tag">Deep Agents</span>
+        <span class="tag">RAG</span>
+        <span class="tag">MCP</span>
+        <span class="tag">Prompt &amp; context engineering</span>
+      </div>
+    </article>
+    <article class="premium-card" data-reveal>
+      <h3 class="card-title">Serving &amp; optimisation</h3>
+      <div class="skills-cloud">
+        <span class="tag">vLLM</span>
+        <span class="tag">LiteLLM</span>
+        <span class="tag">llama.cpp</span>
+        <span class="tag">Quantisation</span>
+        <span class="tag">GPU memory management</span>
+      </div>
+    </article>
+    <article class="premium-card" data-reveal>
+      <h3 class="card-title">Programming &amp; data</h3>
+      <div class="skills-cloud">
+        <span class="tag">Python</span>
+        <span class="tag">SQL</span>
+        <span class="tag">C/C++</span>
+        <span class="tag">R</span>
+        <span class="tag">Bash</span>
         <span class="tag">pandas</span>
+        <span class="tag">NumPy</span>
         <span class="tag">PySpark</span>
-        <span class="tag">GCP</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">Neo4j</span>
+      </div>
+    </article>
+    <article class="premium-card" data-reveal>
+      <h3 class="card-title">APIs &amp; infrastructure</h3>
+      <div class="skills-cloud">
+        <span class="tag">FastAPI</span>
+        <span class="tag">Gradio</span>
         <span class="tag">Docker</span>
+        <span class="tag">Kubernetes</span>
+        <span class="tag">Slurm</span>
+        <span class="tag">GCP</span>
+        <span class="tag">AWS</span>
+        <span class="tag">Linux</span>
+        <span class="tag">Git</span>
         <span class="tag">CI/CD</span>
       </div>
     </article>
     <article class="premium-card" data-reveal>
-      <h3 class="card-title">Engineering</h3>
+      <h3 class="card-title">Evaluation &amp; tooling</h3>
       <div class="skills-cloud">
-        <span class="tag">Python</span>
-        <span class="tag">SQL</span>
-        <span class="tag">R</span>
-        <span class="tag">Git</span>
-        <span class="tag">Linux</span>
-        <span class="tag">FastAPI</span>
-        <span class="tag">Streamlit</span>
+        <span class="tag">TensorBoard</span>
+        <span class="tag">Weights &amp; Biases</span>
+        <span class="tag">Prometheus</span>
+        <span class="tag">Grafana</span>
+        <span class="tag">Claude Code</span>
+        <span class="tag">Codex CLI</span>
       </div>
     </article>
   </div>
@@ -106,17 +160,32 @@
     <article class="premium-card" data-reveal>
       <p class="section-eyebrow">Education</p>
       <ul class="cv-list cv-list--tight">
-        <li><strong>M2 MIADS & Master MVA</strong> - Universite Paris Cite & ENS Paris-Saclay (2025 - 2026)</li>
-        <li><strong>Engineer's Degree & M2 Data Science</strong> - ENSIIE & Universite Paris-Saclay (2022 - 2025)</li>
-        <li><strong>Preparatory Classes (Math & Physics)</strong> - Institute of Technology of Cambodia (2019 - 2022)</li>
+        <li><strong>M2 MIASD</strong> (joint curriculum with M2MO) – Université Paris Cité (2025 – 2026). Highest honours (<em>mention Très Bien</em>); auditor in the Master MVA, ENS Paris-Saclay.</li>
+        <li><strong>Engineer’s Degree &amp; M2 Data Science</strong> – ENSIIE &amp; Université Paris-Saclay (2022 – 2025). Ranked 3rd of 21 in the M2 cohort.</li>
+        <li><strong>Preparatory Classes (Math &amp; Physics)</strong> – Institute of Technology of Cambodia (2019 – 2022). Ranked 10th of 1,087 in second year.</li>
       </ul>
     </article>
     <article class="premium-card" data-reveal>
       <p class="section-eyebrow">Languages</p>
       <ul class="cv-list cv-list--tight">
-        <li><strong>English</strong> - C1+</li>
-        <li><strong>French</strong> - B2</li>
-        <li><strong>Khmer</strong> - Native</li>
+        <li><strong>English</strong> – C1+ (Linguaskill)</li>
+        <li><strong>French</strong> – B2+ (TCF)</li>
+        <li><strong>Khmer</strong> – Native</li>
+      </ul>
+    </article>
+    <article class="premium-card" data-reveal>
+      <p class="section-eyebrow">Awards</p>
+      <ul class="cv-list cv-list--tight">
+        <li><strong>Sophie Germain Scholarship</strong> – Fondation Mathématique Jacques Hadamard (2024)</li>
+        <li><strong>Higher Education Improvement Project Scholarship</strong> – ITC (2022 – 2024)</li>
+      </ul>
+    </article>
+    <article class="premium-card" data-reveal>
+      <p class="section-eyebrow">Activities</p>
+      <ul class="cv-list cv-list--tight">
+        <li><strong>Treasurer</strong> – Association Polytechniciens Khmers (2025 – 2026)</li>
+        <li><strong>M1 Applied Mathematics tutor</strong> – FMJH (2024 – 2025)</li>
+        <li><strong>Volunteer</strong> – Paris 2024 Olympic Games, Stade de France</li>
       </ul>
     </article>
   </div>

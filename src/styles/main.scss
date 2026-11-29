@@ -1114,6 +1114,15 @@ html[data-theme="dark"] .hero::before {
   color: var(--text-secondary);
 }
 
+.cv-group {
+  margin: var(--space-3) 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
 .cv-list--tight li {
   margin: 0;
 }
