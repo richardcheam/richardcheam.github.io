@@ -151,7 +151,7 @@ $$
 
 - $\tanh$ is the S-shaped squashing function from [the first post](/blog/foundations-neurons-backprop/), running from −1 to +1.
 - The fraction is how strongly the evidence points to the +1 side: large when $x_t$ is far from 0 and the noise is small.
-- The result is "chance it came from +1, minus chance it came from −1", which is the average clean value. (This comes from Bayes' rule for two equal bell curves centred at $\pm\sqrt{\bar\alpha_t}$; I checked it numerically in the script.)
+- The result is "chance it came from +1, minus chance it came from −1", which is the average clean value. (This comes from Bayes' rule for two equal bell curves centred at $\pm\sqrt{\bar\alpha_t}$.)
 
 Then the best noise guess follows from the line above: $\hat\varepsilon = (x_t - \sqrt{\bar\alpha_t}\,\hat x_0)/\sqrt{1-\bar\alpha_t}$.
 

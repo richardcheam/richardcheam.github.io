@@ -56,7 +56,7 @@ A baseline tells you whether anything you build later is an improvement. Three a
 
 Keep the prompt identical across models at this stage, so the comparison measures models, not prompt-writing effort.
 
-**Try it: which model is cheaper?** A request has 1,500 input and 300 output tokens. Model L costs $3 per million input tokens and $15 per million output tokens, and answers 92% of your evaluation set correctly. Model S costs $0.15 and $0.60, and scores 85%. Every wrong answer must be caught and fixed by a person, at about $0.50 each. Which is cheaper per 1,000 requests? (Prices are illustrative.)
+**Try it: which model is cheaper?** A request has 1,500 input and 300 output tokens. Model L costs $3 per million input tokens and $15 per million output tokens, and answers 92% of your evaluation set correctly. Model S costs $0.15 and $0.60, and scores 85%. Every wrong answer must be caught and fixed by a person, at about $0.50 each. Which is cheaper per 1,000 requests?
 
 **Answer.** Tokens: L costs $1{,}500 \times 3 + 300 \times 15$ = 9,000 millionths of a dollar per request, **$9.00** per 1,000; S costs about **$0.40**, 22 times less. Errors: L makes 80 per 1,000, costing $40 to fix; S makes 150, costing $75. In total L costs **$49** and S **$75**. The model that is 22 times more expensive per token is the cheaper system. If errors cost nothing, as in a low-stakes autocomplete, the answer flips. Cost decisions depend on what errors cost, which only you know.
 

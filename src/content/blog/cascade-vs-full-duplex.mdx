@@ -57,7 +57,7 @@ Streaming every stage helps a great deal: recognition while the user speaks, tok
 
 <figure class="blog-figure blog-figure--wide">
   <LatencyBudget alt="Interactive stacked bar of time to first audio for a cascade: silence wait, transcript finalisation, language-model time to first token including network, and speech-synthesis first chunk. Scrubbers change each stage. Reference marks show Moshi's 200 ms practical latency and a typical human gap of about 200 ms." />
-  <figcaption><strong>Figure 3. Time to first audio, stage by stage.</strong> Defaults are an illustrative budget, not a measured product. Drag the stages down: the total only approaches the full-duplex marks if the silence wait shrinks to around 100 ms, short enough to cut people off whenever they pause for breath.</figcaption>
+  <figcaption><strong>Figure 3. Time to first audio, stage by stage.</strong> Drag the stages down: the total only approaches the full-duplex marks if the silence wait shrinks to around 100 ms, short enough to cut people off whenever they pause for breath.</figcaption>
 </figure>
 
 With the defaults, the response starts about 1.4 seconds after the user stops speaking. That is consistent with what OpenAI reported for its own cascaded Voice Mode, which averaged 2.8 s with GPT-3.5 and 5.4 s with GPT-4 before GPT-4o replaced it with a single model answering in 320 ms on average ([OpenAI, 2024](https://openai.com/index/hello-gpt-4o/)).

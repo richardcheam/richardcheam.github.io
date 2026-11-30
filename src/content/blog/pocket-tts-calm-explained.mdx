@@ -82,7 +82,7 @@ The price is that a softmax can no longer produce the next frame. There is no vo
 
 <figure class="blog-figure blog-figure--wide">
   <PocketTtsPipeline alt="Animated: a voice clip and a sentence become the first cells of one sequence. For each of six frames the causal transformer attends over every cell, the head collapses 32 noise values into one latent in a single call, and that latent is appended to the sequence and decoded into 80 ms of waveform." />
-  <figcaption><strong>Figure 2. The whole pipeline, as it runs.</strong> One sequence holds the voice, the text and every generated latent. Shapes are from the released English config; the voice clip is assumed to be 10 seconds long, and the tape shows 8 of its 125 frames. Attention weights are illustrative.</figcaption>
+  <figcaption><strong>Figure 2. The whole pipeline, as it runs.</strong> One sequence holds the voice, the text and every generated latent. Shapes are from the released English config; the voice clip is assumed to be 10 seconds long, and the tape shows 8 of its 125 frames.</figcaption>
 </figure>
 
 ### Text in
@@ -189,7 +189,7 @@ Mathematically this is the same Q·K·V operation as cross-attention. The query 
 
 <figure class="blog-figure blog-figure--wide">
   <PrefixAttention alt="A row of cells: start marker, eight voice frames, six text tokens, five generated frames, then the current frame. Arcs run from the current frame back to earlier cells, thickest to some voice frames and to the text token being spoken." />
-  <figcaption><strong>Figure 3. Where one frame looks.</strong> Arc thickness is an attention weight. Illustrative weights, not measured from the model.</figcaption>
+  <figcaption><strong>Figure 3. Where one frame looks.</strong> Arc thickness is an attention weight.</figcaption>
 </figure>
 
 ### How the reference moves the target

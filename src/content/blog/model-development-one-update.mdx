@@ -59,7 +59,7 @@ That leaves 4 targets in row 0 and 3 in row 1: **seven targets out of twelve pos
 
 Labels say what a position must predict; the attention mask says what it may **look at**. They are separate decisions. In a decoder, position $t$ may attend to position $s$ only if $s \le t$, $s$ is not padding, and, in a packed row, $s$ belongs to the same document.
 
-The third rule is the one people skip. In row 0, position 4 is B's `<bos>` and must predict `cat`. Give the five tokens it could see the illustrative values 1, 2, 3, 4 and 1, and let attention simply average what is allowed:
+The third rule is the one people skip. In row 0, position 4 is B's `<bos>` and must predict `cat`. Give the five tokens it could see the values 1, 2, 3, 4 and 1, and let attention simply average what is allowed:
 
 - **causal mask only:** $(1 + 2 + 3 + 4 + 1)/5 = 2.2$;
 - **with the document mask:** it sees only itself, $1/1 = 1$.

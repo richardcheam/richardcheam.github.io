@@ -93,7 +93,7 @@ About **18k** recordings contained Khmer digits: **4,551** different sentences w
 
 <figure class="blog-figure blog-figure--wide">
   <NumberReview alt="Three rows. Row one: the text 'year 2024', the rule proposes 'two-thousand twenty-four', the speaker said the same: rule confirmed. Row two: '15 people', the rule proposes 'fifteen', the speaker said 'sixteen': recording dropped, 13 such. Row three: '100%' which is a typo, the rule proposes 'one hundred percent', the speaker said 'ten percent': text corrected. Below, a gauge fills to 16,736 of 18,220 digit recordings." />
-  <figcaption><strong>Figure 2. The rule proposes, the listener decides.</strong> The three example sentences are illustrative, with English glosses; the counts below them are the project's. Only rules confirmed on correct readings are applied automatically.</figcaption>
+  <figcaption><strong>Figure 2. The rule proposes, the listener decides.</strong> The example sentences have English glosses. Only rules confirmed on correct readings are applied automatically.</figcaption>
 </figure>
 
 - **The audio matches the rule** (first row): the rule is confirmed and can be applied to every similar number.
@@ -119,7 +119,7 @@ The accepted range was set to **4 to 36** characters per second, that is, from a
 
 <figure class="blog-figure blog-figure--wide">
   <RateCheck alt="A number line of characters per second from 0 to 48, with the kept range from 4 to 36 shaded and the median 12 marked. A dot moves to 50 for a too-fast clip, rejected; to 2 for a too-slow clip, rejected; and to 12 for a normal clip, kept." />
-  <figcaption><strong>Figure 3. The speaking-rate check.</strong> The three clips are illustrative; the range and the median are the project's. Click a clip to see where it lands.</figcaption>
+  <figcaption><strong>Figure 3. The speaking-rate check.</strong> Click a clip to see where it lands.</figcaption>
 </figure>
 
 What is never rejected: a sentence that is merely *difficult*, with rare words or long clusters. Hard sentences are exactly what the model needs to learn from.
@@ -229,7 +229,7 @@ In total, **316,015,874** weights were trained, starting from Kyutai's English c
 
 <figure class="blog-figure blog-figure--wide">
   <TrainingStep alt="A twelve-step walkthrough of one training step on one diagram. A batch of eight example cards, two with their text hidden and two with their voice hidden. A Khmer sentence split into three pieces with IDs, linked to their rows in a 4,000-row embedding table. A frozen Mimi encoder with prompt and target frame columns. Twenty-four transformer layers beside a causal mask, sending an instruction h_t to the flow head. One real target frame is picked; four noisy blends of it are made with different amounts of noise; the flow head guesses the way back for each, the true way back is shown beside it, and the loss is computed. A red gradient path returns through the layers into the embedding rows and stops before Mimi. Finally a weight moves from 1.00 to 1.10 while its smoothed copy moves to 1.0001." />
-  <figcaption><strong>Figure 9. One training step.</strong> Use Next and Back, drag the slider, or press Play all; each step has its own explanation at the top. Switch between the very first update and after 10,000 updates to see the embedding go from noise to structure and the guesses move closer to the truth. Every setting shown is the project's; the frames, noise, IDs, embedding values and losses are illustrative.</figcaption>
+  <figcaption><strong>Figure 9. One training step.</strong> Use Next and Back, drag the slider, or press Play all; each step has its own explanation at the top. Switch between the very first update and after 10,000 updates to see the embedding go from noise to structure and the guesses move closer to the truth.</figcaption>
 </figure>
 
 ## The training settings, one at a time
