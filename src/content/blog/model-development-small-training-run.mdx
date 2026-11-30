@@ -23,28 +23,13 @@ Run checks that fail loudly on the cheap bugs before trusting the curves: the ta
 
 This post puts the [training update](/blog/model-development-one-update/) from the previous post into a loop, small enough to run on a laptop CPU in about 75 seconds per run. It uses a tokenizer, a corpus split and a model architecture without explaining them; the next posts do, in order: [the corpus](/blog/model-development-pretraining-corpus/), [mixtures and repetition](/blog/model-development-data-mixtures/), [the tokenizer](/blog/model-development-tokenization/) and [the architecture](/blog/model-development-decoder-architecture/). You can come back here after them and every choice will have a reason.
 
-## Reproduce it
-
-Everything on this page comes from one script, `scripts/course/p6_train.py`, with pinned dependencies and a pinned input file. From a clone of the [site repository](https://github.com/richardcheam/richardcheam.github.io), with Python 3.10 to 3.12:
+## Run it yourself
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r scripts/course/requirements-p6.txt     # torch 2.6.0, tokenizers 0.21.0
+pip install -r scripts/course/requirements-p6.txt
 curl -sLo input.txt https://raw.githubusercontent.com/karpathy/char-rnn/6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e/data/tinyshakespeare/input.txt
-python scripts/course/p6_train.py input.txt --baseline-only
+python scripts/course/p6_train.py input.txt
 ```
-
-The last command trains the baseline, runs the label check and the stop-and-resume test, and writes nothing (about 3 minutes on an Apple M1). Its output should include:
-
-```text
-vocab 2048, train 346,827 tokens (2.89 chars/token), val 43,559
-parameters 1,066,112; loss at initialization 7.650 vs ln V = 7.625
-label check: targets equal inputs shifted by one; ...
-baseline: final val 4.126, ...
-resume at 300: unrounded losses, final weights and optimizer state identical: True
-```
-
-Dropping `--baseline-only` reproduces everything below: the five runs, the resume and precision checks, and the data behind Figure 1 (about 10 minutes). The script refuses any `input.txt` whose SHA-256 differs from the pinned file. Exact losses can differ in the last digits on other CPUs or PyTorch builds; the comparisons between runs should not.
 
 ## 1. Data: split first, then count passes
 

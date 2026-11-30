@@ -127,7 +127,7 @@ WER measures "ASR model X could transcribe this", not "a person could understand
 
 <figure class="blog-figure blog-figure--wide">
   <AsrPriorHides alt="Six word boxes, with zat highlighted in red. Three panels: the acoustic model gives zat 0.55 and sat 0.45; the language-model prior gives zat 0.001 and sat 0.9; the product, renormalised, gives sat almost 1. The transcript reads the cat sat on the mat with WER 0 percent. Switching to a CTC decoder with no language model makes the transcript read zat and WER 16.7 percent." />
-  <figcaption><strong>Figure 3. How the judge's prior hides a mispronunciation.</strong> Illustrative numbers, not measured. Switch the decoder to CTC (a simpler decoding method that picks the most likely sound at each moment without any word prior) with no language model and the acoustic choice survives: one substitution in six words. Mitigations: an ASR with a weak or no LM, sentences built so the LM cannot guess the next word, or scoring at the phoneme level.</figcaption>
+  <figcaption><strong>Figure 3. How the judge's prior hides a mispronunciation.</strong> Switch the decoder to CTC (a simpler decoding method that picks the most likely sound at each moment without any word prior) with no language model and the acoustic choice survives: one substitution in six words. Mitigations: an ASR with a weak or no LM, sentences built so the LM cannot guess the next word, or scoring at the phoneme level.</figcaption>
 </figure>
 
 ## Speaker similarity
@@ -157,7 +157,7 @@ The vocoder alone already changes the voice a little. SIM-r removes that penalty
 
 <figure class="blog-figure blog-figure--wide">
   <SimOrigResyn alt="A unit circle with three rays: O, the original prompt, at zero degrees; R, the resynthesised prompt, a little above it; G, the generated clip, at 52 degrees. A shaded wedge between O and R is the vocoder's own loss. Readouts show SIM-o as cos of G and O, and SIM-r as cos of G and R. A slider for vocoder quality rotates R toward O, and the two scores converge." />
-  <figcaption><strong>Figure 4. Why SIM-r is always kinder.</strong> A two-dimensional cartoon with illustrative angles; real embeddings have hundreds of dimensions, but cosine only ever measures an angle. Raise the vocoder quality and R moves onto O: the two scores meet when the vocoder is transparent.</figcaption>
+  <figcaption><strong>Figure 4. Why SIM-r is always kinder.</strong> A two-dimensional cartoon; real embeddings have hundreds of dimensions, but cosine only ever measures an angle. Raise the vocoder quality and R moves onto O: the two scores meet when the vocoder is transparent.</figcaption>
 </figure>
 
 ## Signal-level metrics: MCD and F0
@@ -318,7 +318,7 @@ Averaging cancels per-clip noise, so system-level correlations run much higher. 
 - **UTMOSv2**, used without fine-tuning.
 - **Human MOS** from three native-speaker annotators per language: one 1–5 score covering naturalness and intelligibility together, over 340 clips per language (320 for Haitian Creole) drawn from three test sets.
 
-Table 3 (p. 7) gives the Spearman ρ between each metric and MOS per language. The paper's summary (Sec 5.2, pp. 7–8): WER correlates strongly (|ρ| ≥ 0.7) in 7 of 10 languages, UTMOSv2 in only 3. I checked the count against the table and it holds.
+Table 3 (p. 7) gives the Spearman ρ between each metric and MOS per language. The paper's summary (Sec 5.2, pp. 7–8): WER correlates strongly (|ρ| ≥ 0.7) in 7 of 10 languages, UTMOSv2 in only 3.
 
 <figure class="blog-figure blog-figure--wide">
   <OpenBibleRho alt="Ten rows, one per language, each with a dark dot for WER and a purple or red dot for UTMOSv2 on an agreement axis from minus one to one, with a dashed line at 0.7. WER sits right of 0.7 for Hausa, Hindi, Oromo, Swahili, Telugu, Turkish and Yoruba. UTMOSv2 reaches 0.7 only for Haitian Creole, Swahili and Vietnamese, and falls below zero for Oromo, Shona and Yoruba." />

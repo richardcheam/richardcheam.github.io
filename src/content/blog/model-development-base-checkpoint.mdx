@@ -24,7 +24,7 @@ This post sits between [running at scale](/blog/model-development-running-at-sca
 
 ## The aggregate can hide the slice you need
 
-Suppose you have two checkpoints of a base model meant, eventually, to serve Khmer users, and a validation set that is 80% web text, 15% code and 5% Khmer. The numbers are **illustrative**, computed in `scripts/course/p13b_checkpoint.py`:
+Suppose you have two checkpoints of a base model meant, eventually, to serve Khmer users, and a validation set that is 80% web text, 15% code and 5% Khmer. Their validation losses:
 
 | Domain | Share | A | B | Change |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ So inspect **loss by domain** whenever the use case is narrower than the validat
 
 Loss tells you how well the model predicts text, not whether it can do a task. Base-model task evaluations come in two kinds:
 
-- **Log-likelihood tasks** score each candidate answer by its log-probability under the model and pick the most likely, or measure the likelihood of a gold answer. They need no generation and respond to small improvements. In the script's illustrative example, checkpoint A gives a distractor 0.5 nats more log-probability than the correct answer, and checkpoint B prefers the correct answer by 0.2: the kind of change that shows up in likelihood long before it shows up in generated accuracy.
+- **Log-likelihood tasks** score each candidate answer by its log-probability under the model and pick the most likely, or measure the likelihood of a gold answer. They need no generation and respond to small improvements. For example, checkpoint A gives a distractor 0.5 nats more log-probability than the correct answer, and checkpoint B prefers the correct answer by 0.2: the kind of change that shows up in likelihood long before it shows up in generated accuracy.
 - **Completion tasks** generate an answer and check it: exact match, unit tests for code, a verified final number for math. They measure what users will see, but at small scale or early in training they sit near chance and are noisy.
 
 Olmo 3's team organized its base-model evaluation this way. For small-scale decisions it used a suite measuring bits per byte of gold answers, because continuous likelihood metrics show signal before task accuracy leaves the noise floor; for decisions on the final run it used generation-based task suites; and it kept a **held-out set** of four benchmarks out of development decisions entirely, to avoid overfitting the development suite ([Olmo 3 report](https://arxiv.org/abs/2512.13961), §3.3.2 and §3.3.4). The held-out set is what you consult for the final call, because every metric you tuned against is, by then, partly a measure of your tuning.

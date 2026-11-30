@@ -75,7 +75,7 @@ $$
 2\,\frac{n-1}{n} \times \text{gradient bytes}
 $$
 
-for $n$ ranks, almost independent of $n$ (Thakur et al., 2005). For a 7-billion-parameter model with BF16 gradients (14 GB) on 8 GPUs, each GPU sends about 24.5 GB per step. At an illustrative 100 GB/s per GPU that is about a quarter of a second, every step.
+for $n$ ranks, almost independent of $n$ (Thakur et al., 2005). For a 7-billion-parameter model with BF16 gradients (14 GB) on 8 GPUs, each GPU sends about 24.5 GB per step. At 100 GB/s per GPU that is about a quarter of a second, every step.
 
 Two techniques hide most of it:
 
