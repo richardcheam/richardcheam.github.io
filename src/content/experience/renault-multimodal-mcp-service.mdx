@@ -1,0 +1,56 @@
+---
+title: "Giving a text-only LLM eyes through MCP"
+employer: renault
+order: 4
+summary: "The team's self-hosted language model could not read images. I built a service that turns dashboard screenshots and PDFs into structured, source-tagged evidence it can reason over, and exposed it to coding agents as an MCP tool."
+problem: "A self-hosted text-only model could not answer questions about car dashboard screenshots, and a vision model guessing values in a safety-related domain was not acceptable."
+contribution: "Designed and built the service: vision-model and OCR adapters, a fusion step that tags every value with its source, an evaluation harness and an MCP server."
+outcome: "An internal service on a shared development host, usable from Claude Code and OpenCode; CPU-only vision inference was too slow for regular use."
+domains: ["Multimodal assistants", "LLM applications", "Tooling"]
+stack: "Python · FastAPI · Pydantic · Transformers · PaddleOCR · Node.js · MCP · Docker"
+numbers:
+  - { value: "57–95 s", label: "Vision-model time per image on CPU (CPU, image size and sample count not recorded), the case for giving it a GPU" }
+links:
+  - { label: "LFM2.5-VL-3B", url: "https://huggingface.co/LiquidAI/LFM2.5-VL-3B" }
+  - { label: "PaddleOCR", url: "https://github.com/PaddlePaddle/PaddleOCR" }
+  - { label: "DeepSeek-V4-Flash", url: "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash" }
+related:
+  - { label: "Serving long-context LLMs on two GH200s", url: "/experience/renault-long-context-llm-inference/" }
+cv:
+  skills: ["MCP", "Vision-language models", "OCR", "FastAPI", "Pydantic", "Node.js", "Evaluation harnesses"]
+  short: "Built an MCP service that lets a text-only LLM read screenshots and PDFs through source-tagged evidence from a vision model, OCR and vehicle state."
+  evidence: []
+---
+
+## The problem
+
+- **A text-only model.** I served DeepSeek-V4-Flash on the team's GPUs for internal tools (see the inference case study); it cannot look at an image.
+- **The question:** can it still answer "what does this dashboard show?" without training a new model?
+- **No guessing.** On a car dashboard a wrong speed or warning light is worse than "unknown", so every value needs a source.
+
+## What I did
+
+- **Service.** A FastAPI endpoint that takes a PNG, JPEG or PDF page, an optional question and optional vehicle state, and returns structured evidence: screen, visible text, values with units, indicators and controls.
+- **Vision adapter.** LFM2.5-VL-3B for the overall reading, run locally on CPU or through any OpenAI-compatible endpoint, with a tolerant JSON parser for small-model output.
+- **OCR adapter.** PaddleOCR for exact text and numbers, in its own worker process because the two need incompatible NumPy versions.
+- **Fusion.** Each value is tagged with where it came from and a status (authoritative, verified, vision-only, unverified, conflict, unknown). Numbers count as verified only on an exact match; disagreements are kept as conflicts, not resolved by guessing. Real vehicle state always wins over vision.
+- **MCP server.** A dependency-free Node server exposing one tool, so Claude Code and OpenCode can call the service, plus start, stop and health-check scripts for a shared machine.
+- **Evaluation harness.** Replayable test cases with text error rate and value and unit accuracy, plus contract checks that run without any model.
+
+## How it works
+
+- **Request:** image → vision model and OCR → fused, tagged evidence → the text-only model answers from that evidence alone.
+- **Why rules, not training:** the brief ruled out training, and rule-based fusion is easy to audit. The vision model runs on CPU because the GPUs were reserved for the main language model.
+- **Division of labour:** the vision model reads visible text well but names values poorly and adds some numeric noise; OCR supplies the numbers and units, and vehicle state or a field schema supplies the names.
+
+## Results
+
+- **Working service and tool,** callable through MCP from Claude Code and OpenCode on a shared development host.
+- **Test suite:** 84 of 93 unit tests passing at one recorded milestone (9 failing, cause not recorded), with type checks clean across 18 modules.
+- **Too slow on CPU:** 57 to 95 s per image for the vision model, and about 4 to 5 minutes per request on the shared host. GPU mode exists but was not measured.
+
+## Limitations
+
+- **No accuracy figures yet:** the harness defines the metrics, but no labelled set of dashboard images was scored.
+- **Dashboards only, first page only:** it was built around instrument-cluster screens, and reads only the first page of a PDF.
+- **Not in production:** an internal prototype on a shared development host, not deployed in a vehicle or product.

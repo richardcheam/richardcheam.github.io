@@ -1,0 +1,80 @@
+---
+title: "Evaluating and adapting text-to-speech models"
+employer: renault
+order: 3
+featured: true
+summary: "Choosing a speech model for an assistant needs the same tests on every model, and adapting one to a new voice needs a data pipeline. I built a benchmark framework that compared seven text-to-speech models, and a LoRA pipeline that adapted Orpheus-TTS to two speakers."
+problem: "Text-to-speech models differ in quality, speed, voice cloning and memory, and comparing them by ear or by their own reports does not support a choice."
+contribution: "A framework with one interface for every model and shared metrics, a fixed test set and playground, and a LoRA speaker-adaptation pipeline from raw recordings to a quantised model."
+outcome: "A repeatable comparison of seven models, and two speaker adapters trained on about 15,000 clips each, with no measured gain over the base model yet."
+domains: ["Speech AI", "Evaluation", "Fine-tuning"]
+stack: "Python · PyTorch · Unsloth · PEFT · Whisper · Silero VAD · SNAC · UTMOSv2 · SpeechBrain · Gradio · llama.cpp"
+numbers:
+  - { value: "7", label: "Text-to-speech models run on the same 30-sentence set and metrics (two completed only part of it)" }
+  - { value: "30,669", label: "Clips of 2 to 15 s prepared for two speakers (about 42 h) from 69 h of conversations" }
+  - { value: "2.9%", label: "Of Orpheus-TTS's 3.4B parameters trained by LoRA" }
+links:
+  - { label: "Orpheus-TTS", url: "https://github.com/canopyai/Orpheus-TTS" }
+  - { label: "UTMOSv2", url: "https://github.com/sarulab-speech/UTMOSv2" }
+  - { label: "Unsloth", url: "https://github.com/unslothai/unsloth" }
+  - { label: "SNAC", url: "https://github.com/hubertsiuzdak/snac" }
+related:
+  - { label: "A context-aware voice assistant prototype", url: "/experience/renault-context-aware-voice-assistant/" }
+cv:
+  skills: ["Text-to-speech", "LoRA", "Unsloth", "PEFT", "Speech evaluation", "Data pipelines", "Whisper", "Quantisation", "Gradio"]
+  short: "Built a benchmark framework comparing seven text-to-speech models and a LoRA pipeline adapting Orpheus-TTS to new speakers, from raw audio to quantised model."
+  evidence: []
+---
+
+## The problem
+
+- **Which voice model?** The assistant's last stage decides how it sounds and how fast it answers. Models differ in naturalness, intelligibility, voice cloning, speed and memory.
+- **Fair comparison is hard.** Each model has its own environment and interface, and published scores use different tests.
+- **New voices cost data.** Adapting a pretrained model to a speaker needs clean, transcribed, tokenised clips, and full fine-tuning of a 3B model is expensive.
+
+## What I did
+
+- **Evaluation framework.** One wrapper interface for every model, each in its own environment, returning the same record: audio, duration, generation time and memory. Metrics run in separate environments too.
+- **Benchmarks.** A fixed set of 30 English sentences (conversational, spontaneous and long) for all models, and a ten-sentence cloning test for the four that support voice cloning.
+- **Playground.** A Gradio page to pick a model, type text, listen, and score the result.
+- **Speaker data pipeline.** Split 866 two-speaker recordings by channel, cut them into 2 to 15 s clips with Silero VAD, transcribed with Whisper and turned audio into SNAC codec tokens.
+- **LoRA training.** Adapted Orpheus-TTS with Unsloth at four data sizes (300 to 15,000 clips) for one speaker and the largest size for the other, merged the adapters, and converted the model to GGUF at several quantisation levels for llama.cpp serving.
+
+## How it works
+
+- **Quality:** UTMOSv2, a model that predicts a listener's 1-to-5 score.
+- **Intelligibility:** Whisper transcribes the output, and the word error rate (WER) is measured against the input text.
+- **Voice match:** cosine similarity between speaker embeddings (ECAPA-TDNN) of the output and the reference clip.
+- **Speed:** seconds of audio produced per second of generation; above 1 is faster than real time.
+- **Orpheus** is a language model that writes audio codec tokens, so speaker adaptation is next-token training on tokenised clips.
+
+## Results
+
+| Model | Predicted quality (UTMOSv2) | Speed (× real time) | Note |
+|---|---|---|---|
+| Higgs Audio V2 | 3.56 | 0.70 | 16 GB GPU |
+| Index-TTS2 | 3.48 | 0.66 | best voice cloning |
+| Pocket TTS | 3.27 | 2.33 | on CPU |
+| NVIDIA Magpie TTS | 3.14 | 11.55 | cloud API, 17 of 30 sentences |
+| LFM2.5-Audio-1.5B | 2.96 | 1.10 | 20 of 30 sentences |
+| VoxCPM 1.5 | 2.89 | 0.75 | lowest cloning error on one voice |
+| Chatterbox-Turbo | 2.51 | 3.21 | fastest local model |
+
+*Table 1. Means over the 30-sentence set. Speed is seconds of audio per second of generation, so higher is faster. Hardware and model versions were not recorded per run.*
+
+- **No model won on everything.** The two best-sounding models were among the slowest; the fastest local model scored lowest.
+- **Voice cloning:** Index-TTS2 matched the reference speaker best (similarity 0.87 and 0.75 for the two voices); VoxCPM 1.5 had the lowest error on one voice (WER 0.005), from a single reference clip.
+- **Adaptation trained, quality unproven.** Each 15,000-clip run took about 14 h; validation loss fell from about 4.5 at the first evaluation to 4.35 and 4.38. On 14 generated clips, Whisper's transcripts matched the input poorly (WER about 1.09); listening suggested the voice moved toward the target speaker from about 300 clips.
+- **Quantised models** sounded close to the full-precision one in informal listening; memory and speed were not measured.
+
+## Limitations
+
+- **No listening test:** quality is a predicted score and intelligibility comes from another model's transcription.
+- **No base-model comparison:** no measured comparison with the original Orpheus on the same sentences.
+- **Unchecked training data:** Whisper transcripts were not corrected by hand.
+- **Missing runs:** two models failed on some sentences, for reasons not traced.
+
+## Sources
+
+- Canopy Labs (2025). Orpheus-TTS.
+- Hu et al. (2022). "LoRA: Low-Rank Adaptation of Large Language Models." ICLR.

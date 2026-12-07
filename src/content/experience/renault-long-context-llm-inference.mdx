@@ -1,0 +1,77 @@
+---
+title: "Serving long-context LLMs on two GH200s"
+employer: renault
+order: 2
+featured: true
+summary: "Internal tools such as a coding assistant needed a large open-weight model on the company's own hardware. I served successive models with vLLM on two GH200 superchips and adapted ideas from SuperInfer to keep many long requests running at once."
+problem: "Paid external APIs cost tokens and send source code outside the company, but a large model with long contexts and many users strains two GPUs."
+contribution: "Deployed and debugged the vLLM serving stack, integrated a CPU KV-cache tier and SuperInfer-inspired scheduling into a recent vLLM, and built the benchmark client."
+outcome: "Higher token throughput and much faster first tokens than an earlier vanilla vLLM baseline at four load points, at the cost of less smooth streaming."
+domains: ["LLM inference", "GPU systems", "Benchmarking"]
+stack: "vLLM · PyTorch · CUDA · FlashInfer · NCCL · Docker · DeepSeek-V4-Flash · MiMo · GLM · 2× NVIDIA GH200"
+numbers:
+  - { value: "+32–82%", label: "Completion-token throughput over an earlier vanilla vLLM baseline, at 8K and 32K prompts with 8 to 32 users (best run per point)" }
+  - { value: "7.5 → 0.8 s", label: "Median time to first token with 8K prompts and 32 users" }
+  - { value: "200 / 200", label: "Requests completed with 100 concurrent users (1K-token prompts, 256-token outputs; mean first token 21 s)" }
+links:
+  - { label: "vLLM pull request #59698 (draft)", url: "https://github.com/vllm-project/vllm/pull/59698" }
+  - { label: "SuperInfer paper", url: "https://openreview.net/forum?id=RuslSHdIHa" }
+  - { label: "vLLM", url: "https://github.com/vllm-project/vllm" }
+related:
+  - { label: "When Linux file cache occupies GPU memory", url: "/blog/grace-hopper-file-cache/" }
+  - { label: "Making KV offload correct", url: "/blog/kv-offload-correctness/" }
+  - { label: "NUMA locality: configuration versus proof", url: "/blog/gh200-locality-evidence/" }
+  - { label: "High throughput, minutes of waiting", url: "/blog/throughput-versus-usable-latency/" }
+  - { label: "Benchmark numbers that misled me and how I corrected them", url: "/blog/benchmark-denominators/" }
+  - { label: "Why model startup needs a fitting backend and complete artifacts", url: "/blog/startup-artifacts-runtime-contract/" }
+cv:
+  skills: ["vLLM", "LLM serving", "KV-cache management", "CUDA", "GPU memory", "Benchmarking", "Docker", "NVIDIA GH200"]
+  short: "Served open-weight LLMs with vLLM on two GH200s and adapted SuperInfer-inspired KV offload and scheduling, raising long-context throughput 32–82% over an earlier baseline."
+  evidence: ["https://github.com/vllm-project/vllm/pull/59698"]
+---
+
+## The problem
+
+- **Keep code in-house.** An internal coding assistant and other tools needed a strong model without paying per token or sending source code to an external API.
+- **Long contexts are memory-bound.** Each active request holds a KV cache in GPU memory; with long prompts and many users, the GPUs run out and requests queue.
+- **The hardware helps, in principle.** A GH200 pairs each GPU with a Grace CPU and a fast link to its memory, so some KV cache can live on the CPU side. SuperInfer (a research system for these chips) showed how, but its code forks vLLM 0.6.6, which could not run DeepSeek-V4-Flash.
+
+## What I did
+
+- **Serving stack.** Ran successive open-weight models (DeepSeek V4 checkpoints, MiMo and GLM) with vLLM on two GH200s behind an OpenAI-compatible API; DeepSeek and MiMo used tensor and expert parallelism across both GPUs.
+- **Startup and memory fixes.** Diagnosed GPU memory taken by the Linux file cache, chose kernels that fit, and fixed a FlashInfer autotune cache issue, now proposed upstream as a draft vLLM pull request.
+- **SuperInfer ideas in a recent vLLM.** A CPU KV-cache tier with asynchronous copies, request scoring inspired by SuperInfer's scheduler, guarded proactive request rotation, and GH200 topology detection. This is an adaptation, not a port of the full system.
+- **Benchmark client.** Exact-length prompts and a streaming client with a fixed number of concurrent users, reporting throughput from the server's own token counts.
+
+## How it works
+
+- **The bottleneck:** decoding throughput rises with the number of requests served together, until KV memory runs out.
+- **The profile:** FP8 KV cache and prefix caching shrink or reuse the cache; multi-token prediction emits more tokens per step; a 4 GiB CPU tier holds blocks that do not fit; the scheduler decides which requests to keep on the GPU.
+- **What it is not:** the benchmarks measure the whole profile. Topology placement alone was never shown to speed things up; the locality post shows placement, not a speedup.
+
+## Results
+
+| Prompt, users | Vanilla vLLM, tok/s | Tuned profile, tok/s | Change | First token, median |
+|---|---|---|---|---|
+| 8K, 8 | 605 | 939 | +55% | 1.2 → 0.60 s |
+| 8K, 16 | 1,022 | 1,345 | +32% | 1.1 → 0.58 s |
+| 8K, 32 | 1,120 | 2,038 | +82% | 7.5 → 0.79 s |
+| 32K, 16 | 533 | 897 | +68% | 3.9 → 1.47 s |
+
+*Table 1. Tuned profile: DeepSeek-V4-Flash on two GH200s, synthetic prompts of exactly 8K or 32K tokens, up to 1,024 output tokens, two requests per user. Throughput is completion tokens per second over all requests. The vanilla column was transcribed from an earlier screenshot; its model revision, vLLM version and settings were not recorded.*
+
+- **More throughput and much faster first tokens** at all four points.
+- **Less smooth streaming:** the median gap between streamed chunks grew, for example from 13 to 40 ms at 8K with 32 users. The profile trades smoothness for capacity.
+- **Stable under load:** a separate 100-user run with short prompts (1K tokens in, up to 256 out) completed all 200 requests, with a mean wait of 21 s for the first token.
+
+## Limitations
+
+- **A weak baseline:** the vanilla run cannot be reproduced, and its version and settings are unknown, so the gains are indicative rather than a controlled comparison.
+- **Run-to-run variation:** at 8K with 32 users the same profile gave 1,687 to 2,038 tok/s across saved runs (median of three: 1,981, or +77%), so +82% is the best run. No tail latencies were kept.
+- **Synthetic load:** fixed-length essay prompts, not real coding-assistant traffic with bursts and varied outputs.
+- **Quality not checked:** FP8 KV cache can reduce accuracy, and no broad quality evaluation was run.
+
+## Sources
+
+- Yu, Hu, Lin and Zhang (2026). "SuperInfer: SLO-Aware Rotary Scheduling and Memory Management for LLM Inference on Superchips." OpenReview preprint.
+- Kwon et al. (2023). "Efficient Memory Management for Large Language Model Serving with PagedAttention." SOSP.

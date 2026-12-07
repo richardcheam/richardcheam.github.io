@@ -1,0 +1,36 @@
+---
+title: "An internal project-management web application"
+employer: paris-partners
+order: 1
+summary: "A growing IT services company needed one place to see and manage all its projects. In a team of three interns, I co-designed the architecture and database and built the Vue.js front end, including role-based access."
+problem: "Project tracking was ad hoc, and the company was growing past the point where managers could keep an overview of every project."
+contribution: "Co-designed the architecture and PostgreSQL schema with the other developer intern, and built the Vue.js front end on top of his Laravel APIs."
+outcome: "The first phase of the application: login, user and project administration, per-project pages and role-based permissions, handed over to the company's developers."
+domains: ["Web development", "Databases"]
+stack: "Vue 3 · Vuex · Vue Router · Laravel · PostgreSQL"
+cv:
+  skills: ["Vue.js", "JavaScript", "PostgreSQL", "Database design", "REST APIs", "Role-based access control", "Scrum"]
+  short: "Co-designed the architecture and PostgreSQL schema of an internal project-management app and built its Vue.js front end with role-based access."
+  evidence: []
+---
+
+## The problem
+
+- **No central view of projects.** Project follow-up was handled case by case, and growth was making it harder to see the status of every project.
+- **The brief:** a web application to monitor, track and manage the company's projects, built over two months as the first phase of a longer effort.
+- **The team:** three interns (two developers and a business analyst) with one supervisor, working in Scrum sprints.
+
+## What I did
+
+- **Architecture and database, with the other developer.** A three-tier design refined with our supervisor, and a PostgreSQL schema for users, organisations, projects, project roles and memberships, tested with SQL queries on sample data.
+- **The Vue.js front end.** Login and logout, password change, profile pages, and user and project administration (list, add, edit, soft delete), built on an open-source admin template.
+- **Role-based access.** Application administrators see every project and the administration menus; other users see only their own projects. Project administrators can add, edit and remove members, choosing from users not yet in the project.
+- **Per-project pages** generated from the project list, each with its own navigation.
+
+My teammate wrote most of the Laravel APIs; I connected the front end to them and helped on the back end when needed.
+
+## Results
+
+- **First phase delivered:** by our own assessment the core features worked as intended at the end of the internship; no automated tests were written. The remaining features were left to the company's developers.
+- **Not built in this phase:** project timelines, document uploads, password recovery and a performance dashboard.
+- **Lessons:** front-end state was lost on page refresh in two places, and the login persistence needed a proper session design; both were noted for later work.

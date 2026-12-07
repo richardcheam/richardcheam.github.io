@@ -1,0 +1,63 @@
+---
+title: "Preparing a longitudinal ageing survey for analysis"
+employer: ensiie
+order: 1
+summary: "Longitudinal health surveys are hard to use before any modelling starts: nine waves, thousands of changing variables, inconsistent answers. I built the preparation code and a written guideline for the English Longitudinal Study of Ageing (ELSA), then used it to track frailty over time."
+problem: "ELSA's nine survey waves are irregular, mixed-type and spread over thousands of variables, so even preparing the data was the main obstacle to analysing it."
+contribution: "Mapped every variable across waves, wrote the Python functions that extract, clean, encode and merge them, computed frailty scores, and documented the process as a guideline."
+outcome: "A merged frailty dataset of 8,231 participants across waves 3 to 9, and first trajectory comparisons between social groups."
+domains: ["Data engineering", "Longitudinal data", "Health data analysis"]
+stack: "Python · pandas · NumPy · Matplotlib · seaborn · Jupyter"
+numbers:
+  - { value: "14,191", label: "Distinct variables mapped to survey modules across ELSA waves 1 to 9" }
+  - { value: "8,231", label: "Participants of the 2002 core cohort in the merged frailty dataset (415 variables, waves 3 to 9)" }
+  - { value: "57", label: "Health-deficit variables in the frailty index, computed for people who answered at least 30" }
+links:
+  - { label: "ELSA study", url: "https://www.elsa-project.ac.uk/" }
+cv:
+  skills: ["Python", "pandas", "Data cleaning", "Longitudinal data", "Feature engineering", "Data visualisation", "Technical documentation"]
+  short: "Built Python data-preparation functions for nine waves of the ELSA ageing survey and computed frailty scores for 8,231 participants."
+  evidence: []
+---
+
+## The problem
+
+- **Longitudinal data resists tabular tools.** The same people are surveyed every two years, with irregular gaps, mixed data types and questions that change between waves.
+- **ELSA** follows people aged 50 and over in England since 2002. It ships 38 documentation PDFs and 69 data tables.
+- **The goal** of this school research internship: work out how to manage data like this, and leave a guideline that later researchers on ELSA could follow.
+
+## What I did
+
+I worked on my own, with weekly feedback from my supervisor. The frailty method and its variable coding came from published work (Searle et al., 2008; Koukouli, 2022).
+
+- **Read and summarised the documentation** into a short report for later users of the data.
+- **Variable map.** Catalogued all 14,191 variables across waves 1 to 9 and assigned each to a survey module (health, cognition, finances, and so on) with prefix rules that can be extended with new modules.
+- **Preparation functions** in Python: extract one module across waves, check variables that should never change (date of birth, sex) and repair inconsistent answers instead of dropping people, encode survey codes, impute missing ages, and convert the merged wide table to long format.
+- **Frailty index.** Encoded 57 health-deficit variables and computed a frailty score per person and wave.
+- **Guideline.** A diagram of the full process, from raw wave files to plots, for the next person working on ELSA.
+
+## How it works
+
+- **Data flow:** nine wave tables → variables grouped into modules → one module extracted per wave → static variables checked → frailty variables encoded → score per wave → waves merged on the participant ID → long format → plots by group.
+- **Frailty score:** the share of deficits present among the frailty variables available in that wave (53 to 56 of the 57), computed only for people with at least 30 answered. Waves 1 and 2 were left out because they contain too few of the variables.
+- **Tooling:** I started with PySpark, hit memory limits on my local machine, and moved to pandas only.
+
+## Results
+
+- **An analysis-ready dataset:** 8,231 participants of the 2002 cohort in one merged frailty table of 415 variables, covering waves 3 to 9.
+- **Frailty trajectories by group:** social class, social deprivation, couple status and gender. Plots suggested higher frailty in the lowest social class than in the highest, lower frailty for people reporting no deprivation, and higher frailty for women at older ages.
+- **A reusable guideline** and documented functions, intended for a postdoctoral researcher continuing the work on ELSA.
+
+## Limitations
+
+- **Visual findings only:** the group comparisons come from trajectory plots; no statistical test or model was fitted.
+- **Manual choices:** the list of static variables was chosen by hand and may be incomplete; people with changing couple status were left out of that comparison.
+- **One notebook:** the functions live in a single Jupyter notebook rather than a packaged library.
+- **No public release:** the data and notebook outputs fall under the UK Data Service licence, and the notebook mixes code with outputs.
+
+## Sources
+
+- R. Cheam (2024). *Data Science with Complex Longitudinal Data.* Internship report, ENSIIE.
+- Searle et al. (2008). "A standard procedure for creating a frailty index." *BMC Geriatrics.*
+- Koukouli, E. (2022). *Statistical Methods for Modelling Complex Longitudinal Data with Applications in Cancer Pharmacogenetics and Ageing.* PhD thesis, Lancaster University.
+- English Longitudinal Study of Ageing, waves 1 to 9, UK Data Service (SN 5050).

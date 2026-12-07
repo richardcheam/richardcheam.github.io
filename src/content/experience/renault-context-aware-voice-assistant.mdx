@@ -1,0 +1,75 @@
+---
+title: "A context-aware voice assistant prototype"
+employer: renault
+order: 1
+summary: "A voice assistant usually hears only the words. I added a second listening path that picks up the speaker's emotion and the sounds around them, passed that to the language model as uncertain evidence, and let it change how the answer is spoken."
+problem: "A standard speech-to-text, language model, text-to-speech assistant ignores how something is said and what is happening around the speaker, both of which matter in a car."
+contribution: "Built the speech-context layer on top of the team's existing assistant: the audio-context services, the evidence fusion, the structured prompt context and the adaptive spoken delivery."
+outcome: "A working end-to-end demonstrator; a first small comparison did not show better answers from the added context."
+domains: ["Speech AI", "Multimodal assistants", "LLM applications"]
+stack: "Python · FastAPI · WebSockets · Silero VAD · Whisper · SenseVoice · wav2vec 2.0 · PANNs · VoxCPM · CSM-1B · GCP"
+numbers:
+  - { value: "3.16 s", label: "From end of speech to first audio in one recorded live turn, of which 0.43 s was the added speech-context step" }
+  - { value: "3", label: "Audio-context signals fused with the transcript: tagged speech, speech emotion and sound events" }
+links:
+  - { label: "SenseVoice", url: "https://github.com/FunAudioLLM/SenseVoice" }
+  - { label: "PANNs", url: "https://github.com/qiuqiangkong/audioset_tagging_cnn" }
+  - { label: "VoxCPM", url: "https://github.com/OpenBMB/VoxCPM" }
+  - { label: "CSM", url: "https://github.com/SesameAILabs/csm" }
+related:
+  - { label: "Speech model adaptation and evaluation", url: "/experience/renault-speech-model-adaptation-evaluation/" }
+cv:
+  skills: ["Speech recognition", "Speech emotion recognition", "Sound event detection", "Text-to-speech", "LLM prompting", "FastAPI", "WebSockets", "Streaming audio"]
+  short: "Built a context-aware voice-assistant prototype that fuses speech emotion and ambient-sound signals with the transcript to guide LLM answers and spoken delivery."
+  evidence: []
+---
+
+## The problem
+
+- **Words are not the whole message.** A crying baby in the back seat, a cough or a frustrated tone should change what an in-car assistant says and how it says it.
+- **The usual cascade** (speech recognition → language model → speech synthesis) passes on only the transcript.
+- **The signals are unreliable.** Emotion and sound classifiers are often wrong, so the assistant must not treat them as facts.
+
+## What I did
+
+The team already had a working cascaded assistant (server, sessions, memory, speech recognition clients). I added the speech-context layer on top of it:
+
+- **Audio-context services.** A second path that buffers raw audio next to the speech-recognition path, with HTTP services for SenseVoice (transcript tags for language, emotion and events), a wav2vec 2.0 emotion classifier and a PANNs sound-event detector.
+- **Evidence fusion.** One structured record per user turn: transcript, emotion guesses with a reliability level, detected sounds and warnings. When two models disagree on emotion, both guesses are kept and the conflict is recorded.
+- **Prompt context.** The record goes to the language model as JSON, labelled as hypotheses rather than facts, with guidance for cases such as a crying baby or an angry driver. The spoken answer never quotes model scores.
+- **Adaptive delivery.** Detected events map to a speaking style (calm and slow for crying, firmer for an alarm), which drives VoxCPM voice prompts. Style reference clips are generated and picked offline, so choosing a style at runtime costs a lookup.
+- **Separately, a streaming speech service** for the team's existing assistant: FastAPI and WebSockets, CSM-1B audio in about 80 ms chunks, compilation and mixed-precision settings to cut latency, deployed on a GCP T4 for demos.
+
+## How it works
+
+- **Two audio paths:** voice activity detection gates only the transcription; the context models get the raw audio separately, so a sound with no speech can still be detected.
+- **The transcript stays in charge:** context can change tone and priority, never what the user is taken to have said.
+- **One turn:** browser microphone → transcription and context in parallel paths → fused record → language model → style choice → streamed speech, which stops if the user interrupts.
+
+## Results
+
+| Step (one live turn) | Time |
+|---|---|
+| Speech recognition | 1,149 ms |
+| Speech context (emotion, tags) | 430 ms |
+| Language model, first token | 1,256 ms |
+| Speech synthesis, first audio | 306 ms |
+| **End of speech to first audio** | **3,160 ms** |
+
+*Table 1. Latency of one recorded turn of the full demonstrator. One turn on the demo setup, not a benchmark. Steps overlap or leave small gaps, so they do not sum exactly to the total.*
+
+- **The demonstrator runs end to end**, from microphone to adapted, streamed speech; unit tests cover parsing, fusion and routing.
+- **The added context costs about 0.4 s,** because it runs before the language model is called, with SenseVoice (0.25 s) and the emotion model (0.18 s) one after the other.
+- **No measured gain in answers yet.** In a three-case comparison against a transcript-only prompt, the live language model did not answer better with the added context.
+
+## Limitations
+
+- **Uncalibrated signals:** the emotion and sound scores were not calibrated on in-car data, and no labelled test set was collected.
+- **Partly wired:** a volume setting is computed but not applied; prosody features and proactive responses to sounds alone were designed but not built.
+- **Small evaluation:** three scripted cases and one timed turn; this shows the pipeline works, not that it helps drivers.
+- **Privacy:** no consent, retention or redaction handling was built for recorded audio; a real product would need it.
+
+## Sources
+
+- Kong et al. (2020). "PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition." arXiv:1912.10211.
+- Baevski et al. (2020). "wav2vec 2.0." NeurIPS.
