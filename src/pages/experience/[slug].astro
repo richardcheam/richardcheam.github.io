@@ -1,0 +1,14 @@
+---
+import { render } from "astro:content";
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import { publishedExperience } from "../../lib/content";
+
+export async function getStaticPaths() {
+  return (await publishedExperience()).map((study) => ({ params: { slug: study.id }, props: { study } }));
+}
+const { study } = Astro.props;
+const { Content, headings } = await render(study);
+---
+<CaseStudy study={study} headings={headings}>
+  <Content />
+</CaseStudy>

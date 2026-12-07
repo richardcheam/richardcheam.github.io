@@ -12,6 +12,10 @@ export async function publishedPosts() {
   return (await getCollection("blog", ({ data }) => data.published)).sort((a, b) => a.data.series_order - b.data.series_order);
 }
 
+export async function publishedExperience() {
+  return getCollection("experience", ({ data }) => data.published);
+}
+
 export async function publishedReviews() {
   return (await getCollection("paper-reviews", ({ data }) => data.published)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }

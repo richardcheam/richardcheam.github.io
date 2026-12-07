@@ -2432,6 +2432,12 @@ html[data-theme="dark"] .hero::before {
   grid-template-columns: minmax(180px, 0.6fr) repeat(2, minmax(0, 1fr));
 }
 
+/* Mega menu: experience, one column per employer */
+
+.mega-panel--experience {
+  grid-template-columns: minmax(190px, 0.6fr) repeat(4, minmax(0, 1fr));
+}
+
 .mega-col__more {
   margin-top: 14px !important;
   color: var(--text) !important;
@@ -3295,6 +3301,23 @@ html.js [data-reveal].is-visible {
     flex-wrap: wrap;
   }
 
+  // Five items: keep them on one row on phones; scroll sideways only below ~360px.
+  @media (max-width: 440px) {
+    .site-nav {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .site-nav .site-nav__item {
+      flex-shrink: 0;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+  }
+
   .hero {
     padding-top: var(--space-4);
     padding-bottom: var(--space-5);
@@ -3916,6 +3939,32 @@ html.js [data-reveal].is-visible {
 .case__next span { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
 .case__next strong { font-size: 1.6rem; letter-spacing: -0.02em; }
 .case__next em { max-width: 70ch; font-style: normal; color: var(--text-secondary); }
+
+// Let wide content (tables) scroll inside its wrapper instead of widening the grid column on phones.
+.case__main { min-width: 0; }
+
+// Experience case studies: longer titles, a plain-language summary under the
+// title, and a related-links list after the body.
+.case--experience .case__title { max-width: 22ch; margin-bottom: 1.25rem; font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+.case__summary { max-width: 62ch; margin: 0 0 2.5rem; font-size: 1.15rem; line-height: 1.6; color: var(--text-secondary); }
+.case__related { margin: 4rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.case__related h2 { margin: 0 0 0.75rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+.case__related ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.case__related a { color: var(--text); }
+
+// Experience index: one rule-separated section per employer, studies as plain rows.
+.exp-index { max-width: 860px; padding-bottom: 3rem; }
+.exp-index__intro { max-width: 62ch; margin: 0 0 2.5rem; font-size: 1.1rem; line-height: 1.6; color: var(--text-secondary); }
+.exp-employer { padding: 2rem 0; border-top: 1px solid var(--text); }
+.exp-employer__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; }
+.exp-employer__head h2 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+.exp-employer__meta { margin: 0; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.02em; color: var(--text-secondary); }
+.exp-employer__scope { max-width: 70ch; margin: 0.75rem 0 0.35rem; line-height: 1.6; }
+.exp-employer__domains { margin: 0; font-size: 0.85rem; color: var(--text-secondary); }
+.exp-studies { margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.exp-studies li { padding: 0.9rem 0; border-top: 1px solid var(--border); }
+.exp-studies a { font-weight: 600; font-size: 1.05rem; color: var(--text); }
+.exp-studies p { max-width: 70ch; margin: 0.3rem 0 0; line-height: 1.55; color: var(--text-secondary); }
 .case__next:hover strong { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width: 900px) {
   .case { grid-template-columns: 1fr; padding-top: 1.5rem; }

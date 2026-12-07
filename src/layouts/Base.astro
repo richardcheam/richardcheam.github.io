@@ -2,8 +2,9 @@
 import "../styles/main.scss";
 import { site, projectLinks } from "../data/site";
 import { series as seriesList } from "../data/series";
-import { publishedPosts, publishedReviews, postUrl, reviewUrl } from "../lib/content";
+import { publishedExperience, publishedPosts, publishedReviews, postUrl, reviewUrl } from "../lib/content";
 import { metaDescription, person } from "../lib/seo";
+import { dateRange, experienceUrl, groupByEmployer } from "../lib/experience";
 
 interface Props {
   title?: string;
@@ -45,6 +46,7 @@ const topics = seriesList
 const reviews = await publishedReviews();
 const reports = reviews.filter((r) => r.data.type === "tech-report");
 const papers = reviews.filter((r) => r.data.type !== "tech-report");
+const experienceGroups = groupByEmployer(await publishedExperience());
 import SignatureMark from "../components/SignatureMark.astro";
 ---
 <!doctype html>
@@ -91,6 +93,7 @@ import SignatureMark from "../components/SignatureMark.astro";
       <div class="site-header__inner">
         <a class="site-title" href="/"><SignatureMark class="site-title__mark" />Home</a>
         <nav class="site-nav" aria-label="Primary">
+          <a class="site-nav__item" href="/experience/" data-mega-target="experience" aria-haspopup="true" aria-expanded="false">Experience</a>
           <a class="site-nav__item" href="/projects/" data-mega-target="projects" aria-haspopup="true" aria-expanded="false">Projects</a>
           <a class="site-nav__item" href="/blog/" data-mega-target="blog" aria-haspopup="true" aria-expanded="false">Blog</a>
           <a class="site-nav__item" href="/paper-reviews/" data-mega-target="paper-reviews" aria-haspopup="true" aria-expanded="false">Paper Reviews</a>
@@ -98,6 +101,18 @@ import SignatureMark from "../components/SignatureMark.astro";
         </nav>
       </div>
       <div class="mega-shell" data-mega-shell aria-hidden="true">
+        <section class="mega-panel mega-panel--experience" data-mega-panel="experience">
+          <div class="mega-col mega-col--list">
+            <a class="mega-primary-link mega-primary-link--root" href="/experience/">All experience</a>
+          </div>
+          {experienceGroups.map(({ employer, studies }) => (
+            <div class="mega-col">
+              <h3><a href={`/experience/#${employer.key}`}>{employer.name}</a></h3>
+              <p class="mega-topic__label">{employer.role} · {dateRange(employer)}</p>
+              {studies.map((s) => <a href={experienceUrl(s.id)}>{s.data.title}</a>)}
+            </div>
+          ))}
+        </section>
         <section class="mega-panel mega-panel--single" data-mega-panel="projects">
           <div class="mega-col mega-col--list">
             <a class="mega-primary-link mega-primary-link--root" href="/projects/">All Projects</a>

@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { categories } from "./data/categories";
 import { series } from "./data/series";
 import { reviewTopics, reviewTypes } from "./data/reviewTopics";
+import { employers } from "./data/experience";
 
 const enumOf = (keys: readonly string[]) => z.enum(keys as [string, ...string[]]);
 
@@ -82,4 +83,29 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { blog, "paper-reviews": paperReviews, projects };
+// Professional case studies, one per technical initiative; the employer comes from src/data/experience.ts.
+const linkList = z.array(z.object({ label: z.string(), url: z.string() })).default([]);
+const experience = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/experience" }),
+  schema: z.object({
+    title: z.string(),
+    employer: enumOf(employers.map((e) => e.key)),
+    order: z.number(),
+    featured: z.boolean().default(false),
+    published: z.boolean().default(true),
+    // One or two sentences a recruiter understands: the problem, my part, the main outcome.
+    summary: z.string(),
+    problem: z.string(),
+    contribution: z.string(),
+    outcome: z.string(),
+    domains: z.array(z.string()).default([]),
+    stack: z.string(),
+    numbers: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    links: linkList,
+    related: linkList,
+    // Public mapping for the CV project (served at /experience.json).
+    cv: z.object({ skills: z.array(z.string()), short: z.string(), evidence: z.array(z.string()).default([]) }),
+  }),
+});
+
+export const collections = { blog, "paper-reviews": paperReviews, projects, experience };

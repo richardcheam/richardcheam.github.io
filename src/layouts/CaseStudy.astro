@@ -1,0 +1,106 @@
+---
+// A professional case study: the project-page layout (contents rail, title
+// block, numbers, numbered sections) with employer and role in the topline,
+// Problem / My contribution / Outcome rows, related links, and the next study
+// from the same employer.
+import type { CollectionEntry } from "astro:content";
+import type { MarkdownHeading } from "astro";
+import Base from "./Base.astro";
+import { publishedExperience } from "../lib/content";
+import { dateRange, employerByKey, experienceUrl } from "../lib/experience";
+
+interface Props {
+  study: CollectionEntry<"experience">;
+  headings: MarkdownHeading[];
+}
+const { study, headings } = Astro.props;
+const d = study.data;
+const employer = employerByKey(d.employer);
+const sections = headings.filter((h) => h.depth === 2);
+const siblings = (await publishedExperience()).filter((s) => s.data.employer === d.employer).sort((a, b) => a.data.order - b.data.order);
+const next = siblings[siblings.findIndex((s) => s.id === study.id) + 1];
+const pad = (n: number) => String(n).padStart(2, "0");
+const external = (url: string) => /^https?:/.test(url);
+---
+<Base title={d.title} description={d.summary}>
+  <div class="case case--experience" data-case>
+    <nav class="case__rail" aria-label="Contents">
+      <p class="case__rail-label">Contents</p>
+      <ol>
+        <li><a href="#overview" data-case-link>Overview</a></li>
+        {sections.map((h, i) => <li><a href={`#${h.slug}`} data-case-link>{pad(i + 1)} {h.text}</a></li>)}
+      </ol>
+      <p class="case__rail-back"><a href="/experience/">← All experience</a></p>
+    </nav>
+
+    <article class="case__main">
+      <header class="case__head" id="overview" data-reveal>
+        <div class="case__topline">
+          <span class="case__name">Experience</span>
+          <span>{employer.name} / {employer.role} / {dateRange(employer)}</span>
+        </div>
+        <h1 class="case__title">{d.title}</h1>
+        <p class="case__summary">{d.summary}</p>
+        <dl class="case__rows">
+          <div><dt>Problem</dt><dd>{d.problem}</dd></div>
+          <div><dt>My contribution</dt><dd>{d.contribution}</dd></div>
+          <div class="case__finding"><dt>Outcome</dt><dd>{d.outcome}</dd></div>
+          {d.links.length > 0 && (
+            <div>
+              <dt>Links</dt>
+              <dd class="case__links">
+                {d.links.map((l) => external(l.url)
+                  ? <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}<span aria-hidden="true"> ↗</span></a>
+                  : <a href={l.url}>{l.label}</a>)}
+              </dd>
+            </div>
+          )}
+          <div><dt>Built with</dt><dd>{d.stack}</dd></div>
+        </dl>
+      </header>
+
+      {d.numbers.length > 0 && (
+        <dl class="case__numbers" data-reveal>
+          {d.numbers.map((n) => <div><dd>{n.value}</dd><dt>{n.label}</dt></div>)}
+        </dl>
+      )}
+
+      <div class="case__body note-article">
+        <slot />
+      </div>
+
+      {d.related.length > 0 && (
+        <aside class="case__related" aria-labelledby="related-heading">
+          <h2 id="related-heading">Related on this site</h2>
+          <ul>{d.related.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+        </aside>
+      )}
+
+      {next && (
+        <a class="case__next" href={experienceUrl(next.id)}>
+          <span>Next at {employer.name}</span>
+          <strong>{next.data.title}</strong>
+          <em>{next.data.summary}</em>
+        </a>
+      )}
+    </article>
+  </div>
+
+  <script is:inline>
+    // Highlight the contents entry for the section in view.
+    (function () {
+      var root = document.querySelector("[data-case]");
+      if (!root || !("IntersectionObserver" in window)) return;
+      var links = Array.prototype.slice.call(root.querySelectorAll("[data-case-link]"));
+      var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var i = targets.indexOf(e.target);
+          links.forEach(function (a, j) { a.toggleAttribute("aria-current", i === j); });
+        });
+      }, { rootMargin: "-20% 0px -70% 0px" });
+      targets.forEach(function (t) { if (t) io.observe(t); });
+    })();
+  </script>
+</Base>

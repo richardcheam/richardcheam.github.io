@@ -1,0 +1,111 @@
+---
+title: "Learned optimisers for single- and multi-objective deep learning"
+employer: ibisc
+order: 1
+featured: true
+summary: "Can VeLO, an optimiser trained by meta-learning, replace tuned hand-designed optimisers, and does it still work when several objectives compete? I benchmarked it, plugged it into multi-objective solvers and Pareto hypernetworks, and measured accuracy against compute."
+problem: "VeLO promises to remove hyperparameter search, but had been tested almost only on single-objective problems and against untuned baselines."
+contribution: "Benchmark and tuning pipeline, VeLO integration into a multi-objective library, and PHN-VeLO, a Pareto hypernetwork trained with VeLO."
+outcome: "Matched tuned optimisers on small image tasks without a search but lost on CIFAR-10; beat default Adam on six real multi-task datasets, at about five times the training time."
+domains: ["Optimisation", "Multi-objective learning", "Meta-learning"]
+stack: "JAX · Flax · Optax · PyTorch · PyLO · LibMOON · Optuna"
+numbers:
+  - { value: "97.2%", label: "KMNIST test accuracy of VeLO without tuning (mean of 10 runs), against 96.8% for the best tuned optimiser, AdamW" }
+  - { value: "1 run", label: "To reach that result, against AdamW's 50-trial Optuna search: 1 h 18 against 7 h 06 on one RTX 3090" }
+  - { value: "≈5×", label: "Training time of PHN-VeLO against PHN-Adam on dSprites (116k steps, 2 to 4 tasks)" }
+links:
+  - { label: "Source code", url: "https://github.com/richardcheam/meta-learned-moo" }
+  - { label: "Internship report (PDF)", url: "/reports/ibisc-internship-report.pdf" }
+related:
+  - { label: "Foundations: optimisers, from SGD to Adam", url: "/blog/foundations-optimisers/" }
+cv:
+  skills: ["JAX", "Flax", "PyTorch", "Optuna", "Learned optimisers", "Multi-objective optimisation", "Hypernetworks", "Experimental design"]
+  short: "Benchmarked the VeLO learned optimiser against tuned baselines and extended it to multi-objective learning and Pareto hypernetworks, measuring accuracy against compute cost."
+  evidence: ["https://richardcheam.github.io/reports/ibisc-internship-report.pdf", "https://github.com/richardcheam/meta-learned-moo"]
+---
+
+## The problem
+
+- **Optimisers need tuning.** Learning rate, momentum, weight decay and clipping usually take dozens of full training runs to set.
+- **VeLO** (Metz et al., 2022) is a small network, meta-trained on thousands of tasks, that outputs parameter updates directly, with almost no settings exposed.
+- **Two open questions:** does it beat *tuned* optimisers, not just defaults? And does it work in multi-objective learning, where several losses compete and the goal is a set of trade-offs (a Pareto front)?
+
+## What I did
+
+The research questions came from my supervisors, and the hypernetwork configuration came from earlier work in the team. I built and ran the rest:
+
+- **Benchmark pipeline (JAX/Flax).** Four datasets, ResNet-1 to WideResNet-28-8, everything fixed except the optimiser; 10 runs each (5 on CIFAR-10).
+- **Tuning study (Optuna).** SGD, SGDM, Adam and AdamW: 50 Bayesian-search trials per optimiser and dataset, selected on validation accuracy.
+- **VeLO in LibMOON.** Swapped VeLO's PyTorch port into the library's base solver so every gradient-based solver could use it. Added a time-series solver class, and fixed MOO-SVGD, GradHV, PMGDA and PMTL on multi-digit image tasks.
+- **PHN-VeLO.** Trained Pareto hypernetworks with VeLO instead of Adam on dSprites with 2, 3 and 4 tasks.
+
+## How it works
+
+- **Single objective:** a fixed learning rate of 0.01 for every baseline first, then tuned baselines, against one untuned VeLO run.
+- **Multi-objective:** a solver merges the competing gradients into one update direction; VeLO receives that single gradient, so swapping it in tests whether its learned rule copes without retraining. Tested on 3 synthetic problems and 7 multi-task datasets, scored by hypervolume.
+- **Pareto hypernetwork** (Navon et al., 2021): a network that takes a preference, such as "70% task A, 30% task B", and outputs a model for that trade-off, so one training run covers the whole front.
+- **Hypervolume:** the area of objective space a set of solutions dominates; it rewards fronts that are both good and spread out.
+
+## Results
+
+### 1. VeLO against tuned optimisers
+
+| Dataset | VeLO, no tuning | Best tuned baseline | VeLO, one run | Baseline search, 50 trials |
+|---|---|---|---|---|
+| MNIST | 99.24% | 99.13% (Adam) | 2 min | 1 h 07 |
+| KMNIST | 97.24% | 96.79% (AdamW) | 1 h 18 | 7 h 06 |
+| Fashion-MNIST | 91.32% | 91.19% (SGDM) | 1 h 34 | 7 h 55 |
+| CIFAR-10 | 93.91% | 95.56% (SGDM, untuned) | 1 h 28 | not run |
+
+*Table 1. Test accuracy. VeLO: mean of 10 runs (5 on CIFAR-10). Baseline: the tuned optimiser with the highest test accuracy, from its best Optuna trial. One RTX 3090. Source: internship report, tables 3, 5, 7 and 9.*
+
+- **Small datasets: a tie or a narrow win, without a search.** Gaps of 0.11 to 0.45 points. The saving is the search; one VeLO run is still slower than one Adam run (1 h 18 against 8 min on KMNIST).
+- **CIFAR-10: SGDM wins** before any tuning, by 1.65 points. VeLO also had higher test loss than SGDM on every dataset.
+
+### 2. VeLO inside multi-objective solvers
+
+| Dataset | Solver | VeLO | Adam | Best VeLO solver |
+|---|---|---|---|---|
+| MultiMNIST | HVGrad | 0.9998 | 0.7022 | HVGrad, 0.9998 |
+| MultiFashion | HVGrad | 0.9159 | 0.4211 | HVGrad, 0.9159 |
+| Fashion + MNIST | HVGrad | 0.9941 | 0.6259 | invagg, 0.9955 |
+| Adult Income (fairness) | HVGrad | 0.8080 | 0.6989 | HVGrad, 0.8080 |
+| COMPAS (fairness) | HVGrad | 0.8169 | 0.7686 | SmTche, 0.8173 |
+| Electricity demand | SmTche | 0.9827 | 0.9470 | LS, 0.9846 |
+
+*Table 2. Hypervolume of the learned Pareto front (higher is better), mean of 5 runs, 100 epochs. "Solver" is the LibMOON solver run with both optimisers; Adam uses LibMOON's default settings. Source: internship report, tables 19 to 32.*
+
+- **On real multi-task data, VeLO beat Adam with the same solver on all six datasets**, by up to 0.49 hypervolume (MultiFashion).
+- **On synthetic benchmarks it did not:** a tie on VLMOP2 (0.2966 against 0.2967 with COSMOS), and on ZDT3 Adam with HVGrad (0.9983) beat every VeLO variant.
+- **The best solver changed with VeLO.** HVGrad led on image and fairness tasks; plain linear scalarisation (LS) on electricity demand and Credit, which has no Adam baseline.
+
+### 3. PHN-VeLO on dSprites
+
+dSprites is a synthetic image set of simple shapes; each task predicts one property of the shape (scale, orientation, x or y position).
+
+| Tasks | VeLO, equal preference | Adam, equal preference | Lowest task accuracy over all preferences, VeLO / Adam |
+|---|---|---|---|
+| Scale, orientation | 0.994, 0.956 | 0.955, 0.918 | 0.950 / 0.834 |
+| x, y position | 0.999, 0.999 | 0.998, 0.997 | 0.999 / 0.987 |
+| Scale, x, y | 0.999, 0.999, 0.999 | 0.996, 0.994, 0.995 | 0.999 / 0.903 |
+| All four | 0.988, 0.946, 0.983, 0.985 | 0.898, 0.813, 0.884, 0.906 | 0.923 / 0.552 |
+
+*Table 3. Test accuracy per task of the model the hypernetwork generates. Equal preference weights every task the same; the last column is the worst task over all preference vectors tested. 50 epochs. Source: internship report, tables 33 to 40.*
+
+- **More accurate, and no collapse on any task.** With four tasks, Adam's orientation accuracy fell to 0.55 under some preferences; VeLO's lowest was 0.92.
+- **But not yet a real trade-off curve.** VeLO's outputs barely changed with the preference: with two tasks it gave identical accuracies for an equal preference and for one weighted almost entirely on orientation. Accuracy and loss also disagreed: on three tasks, VeLO's scale loss was 4.9 to 6.6 against 0.03 to 0.24 for Adam.
+- **About five times the training time:** 4 h 43 against 54 min for two tasks, 5 h 33 against 1 h 11 for four (116k steps).
+
+## Limitations
+
+- **Uneven comparison:** VeLO is a mean over runs, baselines are best trials; the learning-rate search (10⁻⁶ to 10⁻³) excluded the 0.01 default.
+- **VeLO is tunable in principle:** the PyTorch port exposes internal settings that the Flax release hides, so I could not tune it to close the CIFAR-10 gap.
+- **Multi-objective baselines** used LibMOON's default Adam settings, and the invagg solver needed a hand-set constant per problem.
+- **Small scale:** small models and datasets on one GPU; nothing here speaks to large-model training.
+
+## Sources
+
+- R. Cheam (2025). *Meta-Learned Optimization for Multi-Objective Learning: Extending the Versatile Learned Optimizer with Pareto Hypernetworks.* Internship report, IBISC.
+- Metz et al. (2022). "VeLO: Training Versatile Learned Optimizers by Scaling Up." arXiv:2211.09760.
+- Navon et al. (2021). "Learning the Pareto Front with Hypernetworks." ICLR.
+- Zhang et al. (2024). "LibMOON: A Gradient-based Multiobjective Optimization Library in PyTorch." NeurIPS.

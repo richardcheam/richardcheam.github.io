@@ -167,7 +167,7 @@
             });
           }
 
-          var editorialReading = /^\/(blog|projects|paper-reviews)(\/|$)/.test(window.location.pathname);
+          var editorialReading = /^\/(blog|projects|experience|paper-reviews)(\/|$)/.test(window.location.pathname);
           var revealTargets = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
           if (revealTargets.length > 0) {
             revealTargets.forEach(function (target, index) {
@@ -891,7 +891,7 @@
               }
 
               if (targetUrl.origin !== window.location.origin) return;
-              if (editorialReading || /^\/(blog|projects|paper-reviews)(\/|$)/.test(targetUrl.pathname)) return;
+              if (editorialReading || /^\/(blog|projects|experience|paper-reviews)(\/|$)/.test(targetUrl.pathname)) return;
               if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search && targetUrl.hash) return;
               if (targetUrl.href === window.location.href) return;
 

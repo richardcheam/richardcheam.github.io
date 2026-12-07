@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import { publishedExperience } from "../../lib/content";
+import { dateRange, experienceUrl, groupByEmployer } from "../../lib/experience";
+
+const groups = groupByEmployer(await publishedExperience());
+---
+<Base title="Experience" description="Professional experience of Richard Cheam: case studies on speech AI, LLM inference, learned optimisation and data engineering at Renault Group, IBISC, ENSIIE and Paris Partners Softwares." heading>
+  <div class="exp-index">
+    <p class="exp-index__intro">My professional and research work, by employer. Each case study sets out the problem, what I did myself, how I approached it and what the results showed.</p>
+    {groups.map(({ employer, studies }) => (
+      <section class="exp-employer" id={employer.key} data-reveal>
+        <header class="exp-employer__head">
+          <h2>{employer.name}</h2>
+          <p class="exp-employer__meta">{employer.role} · {dateRange(employer)} · {employer.location}</p>
+        </header>
+        <p class="exp-employer__scope">{employer.scope}</p>
+        <p class="exp-employer__domains">{employer.domains.join(" · ")}</p>
+        {studies.length > 0 && (
+          <ol class="exp-studies">
+            {studies.map((s) => (
+              <li>
+                <a href={experienceUrl(s.id)}>{s.data.title}</a>
+                <p>{s.data.summary}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    ))}
+  </div>
+</Base>
