@@ -1,0 +1,36 @@
+---
+title: "English-to-Khmer Phonetic Transliteration"
+area: "NLP"
+date: "November 2026"
+order: 4
+headline: "A ByT5 LoRA adapter wrote acceptable Khmer spellings for 64% and 75% of unseen English words in two blinded samples; the small CPU model matched the reference for 16.7%."
+question: "Can a model write how an English word or name sounds in Khmer script, for names and loanwords that have no fixed spelling?"
+approach: "I trained two models on the same data: a small character Transformer from scratch that runs on CPU, and a LoRA adapter on ByT5-small that is slower but more accurate."
+stack: "Python · PyTorch · Transformers · NumPy · Hugging Face"
+links:
+  - { label: "Source code", url: "https://github.com/richardcheam/khmer-transliterator" }
+  - { label: "Small model", url: "https://huggingface.co/ric912/en-km-phonetic-transliterator" }
+  - { label: "ByT5 adapter", url: "https://huggingface.co/ric912/en-km-phonetic-byt5-lora" }
+  - { label: "Technical report (PDF)", url: "https://github.com/richardcheam/khmer-transliterator/blob/main/report/khmer-transliterator-technical-report.pdf" }
+numbers:
+  - { value: "64% · 75%", label: "ByT5 adapter spellings judged acceptable on two blinded samples of 120 unseen words" }
+  - { value: "16.7%", label: "Small model's top answer equal to the checked reference, on 165 loanwords and names" }
+  - { value: "17 ms", label: "Per word for the small model on CPU; the adapter is about 35 times slower" }
+---
+
+## What I built
+
+- **Small model:** a 2.6M-parameter character Transformer trained from scratch. It runs on CPU with NumPy only and returns up to 8 candidate spellings.
+- **ByT5 adapter:** LoRA layers on `google/byt5-small`, for better spellings when PyTorch is available.
+- **Package:** a command-line tool and Python API that refuse inputs they cannot handle (several words, digits, other scripts) instead of guessing.
+- **Reproducibility:** one script rebuilds the training data, trains both models and evaluates them; retraining the small model on CPU gave exactly the published model.
+
+## Results
+
+- **ByT5 adapter:** one native speaker judged 64% and 75% of spellings acceptable on two blinded samples of 120 unseen words.
+- **Small model:** its top answer matched the reference spelling for 16.7% of 165 loanwords and names. Exact match undercounts spellings that sound right but are written differently.
+
+## Limits
+
+- One judge, who was affiliated with the project, so the quality has not been independently checked.
+- English words with irregular spelling are the weakest group, and the models write the English sound rather than established Khmer forms (*coffee* gives ខូហ្វ៊ី, not the usual កាហ្វេ).

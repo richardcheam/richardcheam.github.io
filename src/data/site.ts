@@ -12,6 +12,8 @@ export const projectLinks: [string, string][] = [
   ["DecisionOps", "/projects/decisionops/"],
   ["Inference Engineering", "https://richardcheam.github.io/inference-engineering/"],
   ["Embedding Diagnostics", "https://richardcheam.github.io/embedding-diagnostics/"],
+  ["Roman2Khmer", "/projects/roman2khmer/"],
+  ["English-to-Khmer Transliteration", "/projects/khmer-transliterator/"],
   ["Enigmatica", "/projects/enigmatica/"],
   ["XAI Vision Transfer", "/projects/xai-vision-transfer/"],
   ["Customer Feedback Intelligence", "/projects/imdb-moe/"],

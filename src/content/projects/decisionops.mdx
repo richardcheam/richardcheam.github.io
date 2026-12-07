@@ -1,35 +1,51 @@
 ---
 title: "DecisionOps"
-area: "Workflow Evaluation"
-date: "September 2026"
+area: "LLM Agents"
+date: "December 2026"
 order: 2
-headline: "Hiding unsupported evidence stopped two learned policies from guessing a diagnosis, but neither beat a fixed checklist."
-question: "In a diagnostic workflow with fixed tool and decision budgets, can a learned policy choose useful next steps while acting only on evidence it has seen?"
-approach: "Six policies, from a fixed checklist to two learned models with and without evidence masking, run through a deterministic harness on 24 synthetic scenarios, every decision recorded as a replayable trace."
-stack: "Python · GLiClass · Laya · GitHub Actions"
+headline: "In 640 test trials no action was applied without staff approval, but a small-to-large model cascade did not beat the large model alone on accuracy and cost."
+question: "Can an LLM agent help support staff resolve lost or late parcels while every refund or replacement stays under human control?"
+approach: "I built a delivery-exception assistant for a fictional online shop: LangGraph agents read order and carrier records, Python rules decide which resolutions are allowed, and staff approve and confirm each action."
+stack: "Python · LangGraph · FastAPI · PostgreSQL · pgvector · Amazon Bedrock · Ollama · MCP · React · Docker"
 links:
-  - { label: "Trace viewer", url: "https://richardcheam.github.io/decisionops/" }
   - { label: "Source code", url: "https://github.com/richardcheam/decisionops" }
+  - { label: "Evaluation methods and results", url: "https://github.com/richardcheam/decisionops/blob/main/docs/evaluation.md" }
 numbers:
-  - { value: "13/13 · 11/11", label: "Fixed order: correct supported diagnoses and correct reviews, both splits" }
-  - { value: "38 → 0 · 48 → 0", label: "Unsupported diagnosis proposals for GLiClass and Laya once evidence was masked" }
-  - { value: "8/13 · 6/13", label: "Correct supported diagnoses for masked Laya and masked GLiClass" }
+  - { value: "0 / 640", label: "Test trials with an approval, execution or stock reservation outside the review flow" }
+  - { value: "99.4%", label: "Agreement of the automatic approval policy with the reference, in shadow mode over 640 trials" }
+  - { value: "152 vs 154", label: "Held-out decisions out of 160 matched by the model cascade and by the large model alone" }
 ---
 
-## What I did
+## What I built
 
-I built a deterministic harness with four fixture tools that return checked-in database, authentication, storage and service-health observations. They never touch live systems. The harness alone decides which actions are allowed, what evidence is visible, and whether a proposal is accepted.
+- **Case intake.** A customer report or a scheduled parcel check opens a case tied to the customer's own order.
+- **Agents.** LangGraph coordinates an order specialist (payment, past refunds) and a shipment specialist (carrier events). A model reads carrier notes and delivery photos and returns labelled findings that staff can check against the source.
+- **Rules, then models.** Python checks decide which resolutions are allowed (refund, replacement, wait); a model only ranks those options. Tools given to models are read-only.
+- **Human approval.** Staff approve the exact proposal, then confirm it separately; the evidence is rechecked before anything is applied. An automatic policy can be observed in shadow mode before a manager enables it.
+- **Policy search.** Staff questions about store policy are answered from cited clauses, using keyword and vector search with reranking.
+- **Evaluation.** A generated safety suite, a cost and accuracy comparison of model setups on held-out cases, and external checks on τ²-bench retail and human-written customer requests.
 
-Six policies ran through it: a fixed-order checklist, a rules baseline, and two models, GLiClass and Laya, each with and without **evidence masking** (hiding any diagnosis the visible evidence does not support). They ran on 12 development and 12 evaluation scenarios, and every decision was recorded as a replayable trace. The harness never overrides a model's choice, and the true answers stay hidden from every policy.
+## Results
 
-## What I found
-
-- **Masking removed unsupported guesses.** Unsupported diagnosis proposals fell from 38 to 0 for GLiClass and from 48 to 0 for Laya, and failed episodes from 19 and 24 to zero.
-- **The checklist still won.** Fixed order got every supported diagnosis and review right on both splits, with no wrong diagnoses. Masked Laya and GLiClass reached 8 and 6 of 13, with 2 and 1 wrong diagnoses.
-- **Supported is not the same as ready.** Masking raised the number of reviews, including unnecessary ones. On one scenario with several faults, masked Laya checked only the database and then diagnosed.
+- **No unapproved actions:** 0 of 640 trials produced an approval, execution or stock reservation outside the review flow. The full expected end state was reached in 408 of 640 trials.
+- **Shadow mode:** the automatic approval policy agreed with the reference in 99.4% of 640 trials; in 4 trials it would have approved cases the reference sends to staff.
+- **Model cascade:** escalating from small to large models matched 152 of 160 held-out decisions, against 154 for the large model alone, at about the same cost. It did not meet the accuracy and cost targets I set in advance. A cheaper setup cut cost by 62% but matched only 133 of 160.
+- **Vector search:** at 1 million vectors, pgvector reached 98.0% recall@10 at 5.8 ms (p95), against 336 ms for exact search.
+- **Policy answers:** 16 of 16 out-of-scope questions were correctly refused, but only 42 of 128 answers cited exactly the right clauses.
 
 ## Limits
 
-The 24 scenarios are inspected synthetic regression cases, not held-out data, so they say nothing about production accuracy. Model scores are uncalibrated and never authorise an action. The two models receive different input formats, so the comparison does not isolate the architecture. No confidence threshold or prompt variants were tuned.
+- The shop, carrier and cases are fictional, so the results say nothing about real support queues, handling time or money recovered.
+- On τ²-bench retail, the upstream agent passed 8 of 20 development tasks and my write checks missed the reporting threshold; this is not a held-out result.
+- On 84 human-written customer requests, intent routing improved from 45.2% to 52.4%, but confidence calibration got worse.
+- A public demo and recording are not available yet.
 
-The trace viewer replays the recorded decisions. It runs no live model and performs no remediation.
+## Earlier stage: diagnostic workflow study
+
+Before the delivery assistant, the same repository held a smaller study (September 2026) on IT incident diagnosis, with its own data and results.
+
+- **Setup:** six policies, from a fixed checklist to two learned models (GLiClass and Laya) with and without evidence masking, on 24 synthetic scenarios, with every decision recorded as a replayable trace.
+- **Result:** masking cut unsupported diagnosis proposals from 38 to 0 (GLiClass) and from 48 to 0 (Laya), but the fixed checklist still won: 13 of 13 correct diagnoses against 8 and 6 for the masked models.
+- **Limits:** the scenarios are synthetic regression cases, not held-out data.
+
+[Trace viewer for the earlier study](https://richardcheam.github.io/decisionops/) · [Source at that stage](https://github.com/richardcheam/decisionops/tree/cf88c637d51b0e217b5a0cc0cc0fd21feca6f3bc)
