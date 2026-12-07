@@ -1,7 +1,37 @@
 ---
 import Base from "../../layouts/Base.astro";
-import html from "../../page-content/cv.html?raw";
+import top from "../../page-content/cv-top.html?raw";
+import bottom from "../../page-content/cv-bottom.html?raw";
+import { publishedExperience } from "../../lib/content";
+import { dateRange, experienceUrl, groupByEmployer } from "../../lib/experience";
+
+// Short summaries only; the detail lives on /experience/.
+const groups = groupByEmployer(await publishedExperience());
 ---
 <Base title="About Me" description="CV of Richard Cheam, AI/ML engineer in Paris: speech AI and LLM inference at Renault, deep learning research, education and skills." heading>
-  <Fragment set:html={html} />
+  <Fragment set:html={top} />
+
+  <section class="section-block" data-reveal>
+    <header class="section-head">
+      <p class="section-eyebrow">Experience</p>
+      <h2>Professional Experience</h2>
+    </header>
+    <div class="cv-experience-list">
+      {groups.map(({ employer, studies }) => (
+        <article class="premium-card cv-role-card" data-reveal>
+          <p class="card-meta">{dateRange(employer)} · {employer.name} · {employer.location}</p>
+          <h3 class="card-title">{employer.role}</h3>
+          <p class="card-summary">{employer.scope}</p>
+          {studies.length > 0 && (
+            <ul class="cv-list">
+              {studies.map((s) => <li><a href={experienceUrl(s.id)}>{s.data.title}</a></li>)}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+    <p class="section-more"><a class="btn btn--ghost" href="/experience/">All experience in detail</a></p>
+  </section>
+
+  <Fragment set:html={bottom} />
 </Base>
