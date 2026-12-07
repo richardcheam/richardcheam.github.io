@@ -1,21 +1,21 @@
 ---
-title: "Giving a text-only LLM eyes through MCP"
+title: "MCP vision service for a text-only LLM"
 employer: renault
 order: 4
-summary: "The team's self-hosted language model could not read images. I built a service that turns dashboard screenshots and PDFs into structured, source-tagged evidence it can reason over, and exposed it to coding agents as an MCP tool."
+summary: "I built an MCP service that lets a text-only LLM answer questions about dashboard screenshots and PDFs, by combining a small vision-language model, OCR and vehicle data into evidence tagged with its source."
 problem: "A self-hosted text-only model could not answer questions about car dashboard screenshots, and a vision model guessing values in a safety-related domain was not acceptable."
 contribution: "Designed and built the service: vision-model and OCR adapters, a fusion step that tags every value with its source, an evaluation harness and an MCP server."
-outcome: "An internal service on a shared development host, usable from Claude Code and OpenCode; CPU-only vision inference was too slow for regular use."
+outcome: "Working internal prototype, callable from Claude Code and OpenCode, with 84 of 93 tests passing. Vision inference on CPU (57–95 s per image) is too slow for daily use."
 domains: ["Multimodal assistants", "LLM applications", "Tooling"]
 stack: "Python · FastAPI · Pydantic · Transformers · PaddleOCR · Node.js · MCP · Docker"
 numbers:
-  - { value: "57–95 s", label: "Vision-model time per image on CPU (CPU, image size and sample count not recorded), the case for giving it a GPU" }
+  - { value: "57–95 s", label: "Vision-model time per image on CPU, the case for a GPU" }
 links:
   - { label: "LFM2.5-VL-3B", url: "https://huggingface.co/LiquidAI/LFM2.5-VL-3B" }
   - { label: "PaddleOCR", url: "https://github.com/PaddlePaddle/PaddleOCR" }
   - { label: "DeepSeek-V4-Flash", url: "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash" }
 related:
-  - { label: "Serving long-context LLMs on two GH200s", url: "/experience/renault-long-context-llm-inference/" }
+  - { label: "Long-context LLM serving on two NVIDIA GH200s", url: "/experience/renault-long-context-llm-inference/" }
 cv:
   skills: ["MCP", "Vision-language models", "OCR", "FastAPI", "Pydantic", "Node.js", "Evaluation harnesses"]
   short: "Built an MCP service that lets a text-only LLM read screenshots and PDFs through source-tagged evidence from a vision model, OCR and vehicle state."

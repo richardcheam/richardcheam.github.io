@@ -1,15 +1,15 @@
 ---
-title: "A context-aware voice assistant prototype"
+title: "Context-aware in-car voice assistant (prototype)"
 employer: renault
 order: 1
-summary: "A voice assistant usually hears only the words. I added a second listening path that picks up the speaker's emotion and the sounds around them, passed that to the language model as uncertain evidence, and let it change how the answer is spoken."
+summary: "I built a prototype in-car voice assistant that detects the speaker's emotion and background sounds (a crying baby, a cough, an alarm) and uses them to adapt the LLM's answer and speaking style."
 problem: "A standard speech-to-text, language model, text-to-speech assistant ignores how something is said and what is happening around the speaker, both of which matter in a car."
 contribution: "Built the speech-context layer on top of the team's existing assistant: the audio-context services, the evidence fusion, the structured prompt context and the adaptive spoken delivery."
-outcome: "A working end-to-end demonstrator; a first small comparison did not show better answers from the added context."
+outcome: "Working end-to-end prototype, 3.2 s from end of speech to first audio. In a first three-case test, the extra context did not yet improve the answers."
 domains: ["Speech AI", "Multimodal assistants", "LLM applications"]
 stack: "Python · FastAPI · WebSockets · Silero VAD · Whisper · SenseVoice · wav2vec 2.0 · PANNs · VoxCPM · CSM-1B · GCP"
 numbers:
-  - { value: "3.16 s", label: "From end of speech to first audio in one recorded live turn, of which 0.43 s was the added speech-context step" }
+  - { value: "3.16 s", label: "End of speech to first audio, one recorded live turn" }
   - { value: "3", label: "Audio-context signals fused with the transcript: tagged speech, speech emotion and sound events" }
 links:
   - { label: "SenseVoice", url: "https://github.com/FunAudioLLM/SenseVoice" }

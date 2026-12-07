@@ -1,15 +1,15 @@
 ---
-title: "Preparing a longitudinal ageing survey for analysis"
+title: "Longitudinal health-survey data preparation (ELSA)"
 employer: ensiie
 order: 1
-summary: "Longitudinal health surveys are hard to use before any modelling starts: nine waves, thousands of changing variables, inconsistent answers. I built the preparation code and a written guideline for the English Longitudinal Study of Ageing (ELSA), then used it to track frailty over time."
+summary: "I wrote the Python code that prepares nine waves of the English Longitudinal Study of Ageing for analysis, computed frailty scores and compared how frailty changes with age across social groups."
 problem: "ELSA's nine survey waves are irregular, mixed-type and spread over thousands of variables, so even preparing the data was the main obstacle to analysing it."
 contribution: "Mapped every variable across waves, wrote the Python functions that extract, clean, encode and merge them, computed frailty scores, and documented the process as a guideline."
-outcome: "A merged frailty dataset of 8,231 participants across waves 3 to 9, and first trajectory comparisons between social groups."
+outcome: "A merged dataset of 8,231 participants (415 variables, waves 3 to 9), first frailty comparisons across social groups, and a written guideline for the next researcher."
 domains: ["Data engineering", "Longitudinal data", "Health data analysis"]
 stack: "Python · pandas · NumPy · Matplotlib · seaborn · Jupyter"
 numbers:
-  - { value: "14,191", label: "Distinct variables mapped to survey modules across ELSA waves 1 to 9" }
+  - { value: "14,191", label: "Survey variables mapped across nine waves" }
   - { value: "8,231", label: "Participants of the 2002 core cohort in the merged frailty dataset (415 variables, waves 3 to 9)" }
   - { value: "57", label: "Health-deficit variables in the frailty index, computed for people who answered at least 30" }
 links:

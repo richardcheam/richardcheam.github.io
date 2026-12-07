@@ -1,16 +1,16 @@
 ---
-title: "Learned optimisers for single- and multi-objective deep learning"
+title: "Learned optimisers for multi-objective deep learning"
 employer: ibisc
 order: 1
 featured: true
-summary: "Can VeLO, an optimiser trained by meta-learning, replace tuned hand-designed optimisers, and does it still work when several objectives compete? I benchmarked it, plugged it into multi-objective solvers and Pareto hypernetworks, and measured accuracy against compute."
+summary: "I benchmarked VeLO, a meta-learned optimiser, against tuned SGD, Adam and AdamW, then integrated it into multi-objective solvers and Pareto hypernetworks, measuring accuracy, hypervolume and training cost."
 problem: "VeLO promises to remove hyperparameter search, but had been tested almost only on single-objective problems and against untuned baselines."
 contribution: "Benchmark and tuning pipeline, VeLO integration into a multi-objective library, and PHN-VeLO, a Pareto hypernetwork trained with VeLO."
-outcome: "Matched tuned optimisers on small image tasks without a search but lost on CIFAR-10; beat default Adam on six real multi-task datasets, at about five times the training time."
+outcome: "VeLO matched tuned optimisers on MNIST-type tasks in one run instead of a 50-trial search, lost on CIFAR-10, and beat default Adam on six multi-task datasets at about 5× the training time."
 domains: ["Optimisation", "Multi-objective learning", "Meta-learning"]
 stack: "JAX · Flax · Optax · PyTorch · PyLO · LibMOON · Optuna"
 numbers:
-  - { value: "97.2%", label: "KMNIST test accuracy of VeLO without tuning (mean of 10 runs), against 96.8% for the best tuned optimiser, AdamW" }
+  - { value: "97.2%", label: "KMNIST accuracy of VeLO with no tuning, against 96.8% for tuned AdamW" }
   - { value: "1 run", label: "To reach that result, against AdamW's 50-trial Optuna search: 1 h 18 against 7 h 06 on one RTX 3090" }
   - { value: "≈5×", label: "Training time of PHN-VeLO against PHN-Adam on dSprites (116k steps, 2 to 4 tasks)" }
 links:

@@ -1,16 +1,16 @@
 ---
-title: "Serving long-context LLMs on two GH200s"
+title: "Long-context LLM serving on two NVIDIA GH200s"
 employer: renault
 order: 2
 featured: true
-summary: "Internal tools such as a coding assistant needed a large open-weight model on the company's own hardware. I served successive models with vLLM on two GH200 superchips and adapted ideas from SuperInfer to keep many long requests running at once."
+summary: "I self-hosted open-weight LLMs (DeepSeek, MiMo, GLM) with vLLM on two NVIDIA GH200s for internal tools, and adapted SuperInfer-style KV-cache offload and scheduling to serve many long-context requests at once."
 problem: "Paid external APIs cost tokens and send source code outside the company, but a large model with long contexts and many users strains two GPUs."
 contribution: "Deployed and debugged the vLLM serving stack, integrated a CPU KV-cache tier and SuperInfer-inspired scheduling into a recent vLLM, and built the benchmark client."
-outcome: "Higher token throughput and much faster first tokens than an earlier vanilla vLLM baseline at four load points, at the cost of less smooth streaming."
+outcome: "32–82% more throughput and a first token up to 9× faster than an earlier vanilla vLLM run, at four load points; streaming became less smooth."
 domains: ["LLM inference", "GPU systems", "Benchmarking"]
 stack: "vLLM · PyTorch · CUDA · FlashInfer · NCCL · Docker · DeepSeek-V4-Flash · MiMo · GLM · 2× NVIDIA GH200"
 numbers:
-  - { value: "+32–82%", label: "Completion-token throughput over an earlier vanilla vLLM baseline, at 8K and 32K prompts with 8 to 32 users (best run per point)" }
+  - { value: "+32–82%", label: "Throughput over an earlier vanilla vLLM run, 8K and 32K prompts, 8 to 32 users (best run per point)" }
   - { value: "7.5 → 0.8 s", label: "Median time to first token with 8K prompts and 32 users" }
   - { value: "200 / 200", label: "Requests completed with 100 concurrent users (1K-token prompts, 256-token outputs; mean first token 21 s)" }
 links:
