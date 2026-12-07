@@ -3,8 +3,8 @@ title: "Longitudinal health-survey data preparation (ELSA)"
 employer: ensiie
 order: 1
 summary: "I wrote the Python code that prepares nine waves of the English Longitudinal Study of Ageing for analysis, computed frailty scores and compared how frailty changes with age across social groups."
-problem: "ELSA's nine survey waves are irregular, mixed-type and spread over thousands of variables, so even preparing the data was the main obstacle to analysing it."
-contribution: "Mapped every variable across waves, wrote the Python functions that extract, clean, encode and merge them, computed frailty scores, and documented the process as a guideline."
+problem: "ELSA spans nine survey waves and over 14,000 changing variables, so preparing the data was the main obstacle to analysing it."
+contribution: "I mapped the variables across waves, wrote Python functions to extract, clean, encode and merge them, computed frailty scores, and documented the process."
 outcome: "A merged dataset of 8,231 participants (415 variables, waves 3 to 9), first frailty comparisons across social groups, and a written guideline for the next researcher."
 domains: ["Data engineering", "Longitudinal data", "Health data analysis"]
 stack: "Python · pandas · NumPy · Matplotlib · seaborn · Jupyter"
@@ -20,11 +20,11 @@ cv:
   evidence: []
 ---
 
-## The problem
+## Context
 
-- **Longitudinal data resists tabular tools.** The same people are surveyed every two years, with irregular gaps, mixed data types and questions that change between waves.
-- **ELSA** follows people aged 50 and over in England since 2002. It ships 38 documentation PDFs and 69 data tables.
-- **The goal** of this school research internship: work out how to manage data like this, and leave a guideline that later researchers on ELSA could follow.
+- ELSA (English Longitudinal Study of Ageing) surveys people aged 50 and over in England every two years since 2002. It comes with 38 documentation PDFs and 69 data tables.
+- The same people are followed over time, with gaps, mixed data types and questions that change between waves, which standard tabular tools handle poorly.
+- The goal of this research internship was to work out how to manage this data and leave a guideline for later researchers.
 
 ## What I did
 

@@ -4,8 +4,8 @@ employer: renault
 order: 3
 featured: true
 summary: "I built a benchmark framework that compared seven text-to-speech models on quality, intelligibility, voice cloning and speed, and a LoRA pipeline that fine-tuned Orpheus-TTS on two new speakers."
-problem: "Text-to-speech models differ in quality, speed, voice cloning and memory, and comparing them by ear or by their own reports does not support a choice."
-contribution: "A framework with one interface for every model and shared metrics, a fixed test set and playground, and a LoRA speaker-adaptation pipeline from raw recordings to a quantised model."
+problem: "The team needed to choose a text-to-speech model for the assistant, but each model had its own setup and published scores used different tests."
+contribution: "I built a framework that runs every model through the same tests and metrics, and a LoRA pipeline from raw recordings to a fine-tuned, quantised Orpheus-TTS."
 outcome: "Side-by-side results for seven models: none was best on both quality and speed. Two speaker adapters trained; no measured gain over the base model yet."
 domains: ["Speech AI", "Evaluation", "Fine-tuning"]
 stack: "Python · PyTorch · Unsloth · PEFT · Whisper · Silero VAD · SNAC · UTMOSv2 · SpeechBrain · Gradio · llama.cpp"
@@ -26,11 +26,11 @@ cv:
   evidence: []
 ---
 
-## The problem
+## Context
 
-- **Which voice model?** The assistant's last stage decides how it sounds and how fast it answers. Models differ in naturalness, intelligibility, voice cloning, speed and memory.
-- **Fair comparison is hard.** Each model has its own environment and interface, and published scores use different tests.
-- **New voices cost data.** Adapting a pretrained model to a speaker needs clean, transcribed, tokenised clips, and full fine-tuning of a 3B model is expensive.
+- Speech synthesis is the last step of the assistant, so it decides how the assistant sounds and adds to its response time.
+- Candidate models differ in naturalness, intelligibility, voice cloning, speed and memory, and each comes with its own environment and interface.
+- Adapting a model to a new voice needs clean, transcribed clips, and fully fine-tuning a 3B model is expensive, hence LoRA.
 
 ## What I did
 

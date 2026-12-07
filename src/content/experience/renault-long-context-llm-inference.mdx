@@ -4,8 +4,8 @@ employer: renault
 order: 2
 featured: true
 summary: "I self-hosted open-weight LLMs (DeepSeek, MiMo, GLM) with vLLM on two NVIDIA GH200s for internal tools, and adapted SuperInfer-style KV-cache offload and scheduling to serve many long-context requests at once."
-problem: "Paid external APIs cost tokens and send source code outside the company, but a large model with long contexts and many users strains two GPUs."
-contribution: "Deployed and debugged the vLLM serving stack, integrated a CPU KV-cache tier and SuperInfer-inspired scheduling into a recent vLLM, and built the benchmark client."
+problem: "Internal tools needed a strong LLM without paying per token or sending source code outside, but long prompts from many users exhaust GPU memory."
+contribution: "I deployed and debugged the vLLM serving stack, added a CPU KV-cache tier and SuperInfer-inspired scheduling to a recent vLLM, and wrote the benchmark client."
 outcome: "32–82% more throughput and a first token up to 9× faster than an earlier vanilla vLLM run, at four load points; streaming became less smooth."
 domains: ["LLM inference", "GPU systems", "Benchmarking"]
 stack: "vLLM · PyTorch · CUDA · FlashInfer · NCCL · Docker · DeepSeek-V4-Flash · MiMo · GLM · 2× NVIDIA GH200"
@@ -30,11 +30,11 @@ cv:
   evidence: ["https://github.com/vllm-project/vllm/pull/59698"]
 ---
 
-## The problem
+## Context
 
-- **Keep code in-house.** An internal coding assistant and other tools needed a strong model without paying per token or sending source code to an external API.
-- **Long contexts are memory-bound.** Each active request holds a KV cache in GPU memory; with long prompts and many users, the GPUs run out and requests queue.
-- **The hardware helps, in principle.** A GH200 pairs each GPU with a Grace CPU and a fast link to its memory, so some KV cache can live on the CPU side. SuperInfer (a research system for these chips) showed how, but its code forks vLLM 0.6.6, which could not run DeepSeek-V4-Flash.
+- Internal tools, including a coding assistant, needed a strong LLM hosted in-house: no per-token cost and no source code sent to an external API.
+- Each active request keeps a KV cache in GPU memory. With long prompts and many users, memory runs out and requests wait.
+- The GH200 links each GPU to a Grace CPU with fast memory access, so part of the KV cache can sit on the CPU. The SuperInfer research system does this, but its code is based on vLLM 0.6.6, which could not run DeepSeek-V4-Flash.
 
 ## What I did
 
@@ -47,7 +47,7 @@ cv:
 
 - **The bottleneck:** decoding throughput rises with the number of requests served together, until KV memory runs out.
 - **The profile:** FP8 KV cache and prefix caching shrink or reuse the cache; multi-token prediction emits more tokens per step; a 4 GiB CPU tier holds blocks that do not fit; the scheduler decides which requests to keep on the GPU.
-- **What it is not:** the benchmarks measure the whole profile. Topology placement alone was never shown to speed things up; the locality post shows placement, not a speedup.
+- **Scope of the measurement:** the benchmarks measure the whole profile. Topology placement alone was never shown to speed things up.
 
 ## Results
 

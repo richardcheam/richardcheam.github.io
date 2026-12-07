@@ -3,8 +3,8 @@ title: "MCP vision service for a text-only LLM"
 employer: renault
 order: 4
 summary: "I built an MCP service that lets a text-only LLM answer questions about dashboard screenshots and PDFs, by combining a small vision-language model, OCR and vehicle data into evidence tagged with its source."
-problem: "A self-hosted text-only model could not answer questions about car dashboard screenshots, and a vision model guessing values in a safety-related domain was not acceptable."
-contribution: "Designed and built the service: vision-model and OCR adapters, a fusion step that tags every value with its source, an evaluation harness and an MCP server."
+problem: "The team's self-hosted LLM could only read text, so it could not answer questions about dashboard screenshots or PDFs."
+contribution: "I designed and built the service: vision-model and OCR adapters, a step that tags every value with its source, an evaluation harness and an MCP server."
 outcome: "Working internal prototype, callable from Claude Code and OpenCode, with 84 of 93 tests passing. Vision inference on CPU (57–95 s per image) is too slow for daily use."
 domains: ["Multimodal assistants", "LLM applications", "Tooling"]
 stack: "Python · FastAPI · Pydantic · Transformers · PaddleOCR · Node.js · MCP · Docker"
@@ -22,11 +22,11 @@ cv:
   evidence: []
 ---
 
-## The problem
+## Context
 
-- **A text-only model.** I served DeepSeek-V4-Flash on the team's GPUs for internal tools (see the inference case study); it cannot look at an image.
-- **The question:** can it still answer "what does this dashboard show?" without training a new model?
-- **No guessing.** On a car dashboard a wrong speed or warning light is worse than "unknown", so every value needs a source.
+- I served DeepSeek-V4-Flash on the team's GPUs for internal tools (see the inference case study). It reads text only.
+- The goal was to let it answer questions about car dashboard screenshots without training a new model.
+- On a dashboard, a wrong speed or warning light is worse than "unknown", so every value had to show where it came from.
 
 ## What I did
 

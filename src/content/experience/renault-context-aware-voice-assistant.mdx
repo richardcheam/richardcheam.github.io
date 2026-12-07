@@ -3,8 +3,8 @@ title: "Context-aware in-car voice assistant (prototype)"
 employer: renault
 order: 1
 summary: "I built a prototype in-car voice assistant that detects the speaker's emotion and background sounds (a crying baby, a cough, an alarm) and uses them to adapt the LLM's answer and speaking style."
-problem: "A standard speech-to-text, language model, text-to-speech assistant ignores how something is said and what is happening around the speaker, both of which matter in a car."
-contribution: "Built the speech-context layer on top of the team's existing assistant: the audio-context services, the evidence fusion, the structured prompt context and the adaptive spoken delivery."
+problem: "Standard voice assistants pass only the transcript to the LLM, so they miss the speaker's tone and what is happening in the car."
+contribution: "I added emotion and sound detection to the team's existing assistant, fed the results to the LLM, and made the spoken reply adapt to them."
 outcome: "Working end-to-end prototype, 3.2 s from end of speech to first audio. In a first three-case test, the extra context did not yet improve the answers."
 domains: ["Speech AI", "Multimodal assistants", "LLM applications"]
 stack: "Python · FastAPI · WebSockets · Silero VAD · Whisper · SenseVoice · wav2vec 2.0 · PANNs · VoxCPM · CSM-1B · GCP"
@@ -17,18 +17,18 @@ links:
   - { label: "VoxCPM", url: "https://github.com/OpenBMB/VoxCPM" }
   - { label: "CSM", url: "https://github.com/SesameAILabs/csm" }
 related:
-  - { label: "Speech model adaptation and evaluation", url: "/experience/renault-speech-model-adaptation-evaluation/" }
+  - { label: "Text-to-speech benchmarking and LoRA fine-tuning", url: "/experience/renault-speech-model-adaptation-evaluation/" }
 cv:
   skills: ["Speech recognition", "Speech emotion recognition", "Sound event detection", "Text-to-speech", "LLM prompting", "FastAPI", "WebSockets", "Streaming audio"]
   short: "Built a context-aware voice-assistant prototype that fuses speech emotion and ambient-sound signals with the transcript to guide LLM answers and spoken delivery."
   evidence: []
 ---
 
-## The problem
+## Context
 
-- **Words are not the whole message.** A crying baby in the back seat, a cough or a frustrated tone should change what an in-car assistant says and how it says it.
-- **The usual cascade** (speech recognition → language model → speech synthesis) passes on only the transcript.
-- **The signals are unreliable.** Emotion and sound classifiers are often wrong, so the assistant must not treat them as facts.
+- The team's assistant chained speech recognition, an LLM and speech synthesis, and passed only the transcript to the LLM.
+- In a car, a crying baby, a cough or a frustrated tone should change the answer and how it is spoken.
+- Emotion and sound classifiers are often wrong, so their output had to be treated as uncertain, not as fact.
 
 ## What I did
 
@@ -43,7 +43,7 @@ The team already had a working cascaded assistant (server, sessions, memory, spe
 ## How it works
 
 - **Two audio paths:** voice activity detection gates only the transcription; the context models get the raw audio separately, so a sound with no speech can still be detected.
-- **The transcript stays in charge:** context can change tone and priority, never what the user is taken to have said.
+- **The transcript has priority:** the detected context can change tone and priority, but never what the user is understood to have said.
 - **One turn:** browser microphone → transcription and context in parallel paths → fused record → language model → style choice → streamed speech, which stops if the user interrupts.
 
 ## Results

@@ -4,8 +4,8 @@ employer: ibisc
 order: 1
 featured: true
 summary: "I benchmarked VeLO, a meta-learned optimiser, against tuned SGD, Adam and AdamW, then integrated it into multi-objective solvers and Pareto hypernetworks, measuring accuracy, hypervolume and training cost."
-problem: "VeLO promises to remove hyperparameter search, but had been tested almost only on single-objective problems and against untuned baselines."
-contribution: "Benchmark and tuning pipeline, VeLO integration into a multi-objective library, and PHN-VeLO, a Pareto hypernetwork trained with VeLO."
+problem: "VeLO is meant to remove hyperparameter tuning, but it had mostly been tested on single-objective tasks and against untuned baselines."
+contribution: "I built the benchmark and tuning pipeline, integrated VeLO into the LibMOON multi-objective library, and trained Pareto hypernetworks with VeLO (PHN-VeLO)."
 outcome: "VeLO matched tuned optimisers on MNIST-type tasks in one run instead of a 50-trial search, lost on CIFAR-10, and beat default Adam on six multi-task datasets at about 5× the training time."
 domains: ["Optimisation", "Multi-objective learning", "Meta-learning"]
 stack: "JAX · Flax · Optax · PyTorch · PyLO · LibMOON · Optuna"
@@ -24,11 +24,11 @@ cv:
   evidence: ["https://richardcheam.github.io/reports/ibisc-internship-report.pdf", "https://github.com/richardcheam/meta-learned-moo"]
 ---
 
-## The problem
+## Context
 
-- **Optimisers need tuning.** Learning rate, momentum, weight decay and clipping usually take dozens of full training runs to set.
-- **VeLO** (Metz et al., 2022) is a small network, meta-trained on thousands of tasks, that outputs parameter updates directly, with almost no settings exposed.
-- **Two open questions:** does it beat *tuned* optimisers, not just defaults? And does it work in multi-objective learning, where several losses compete and the goal is a set of trade-offs (a Pareto front)?
+- Optimisers such as Adam need their learning rate, momentum, weight decay and clipping tuned, which usually takes dozens of training runs.
+- VeLO (Metz et al., 2022) is a small network, meta-trained on thousands of tasks, that outputs the parameter updates itself, with almost no settings to tune.
+- My supervisors asked two questions: does VeLO beat *tuned* optimisers, and does it work in multi-objective learning, where several losses compete and the goal is a set of trade-offs (a Pareto front)?
 
 ## What I did
 
