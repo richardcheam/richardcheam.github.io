@@ -1040,21 +1040,9 @@ html[data-theme="dark"] .hero::before {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* Homepage: featured experience, three across, then a link to the full index. */
-.home-exp-grid {
-  display: grid;
-  gap: var(--space-3);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
+/* A pill link under a section, e.g. "All experience in detail" on About Me. */
 .section-more {
   margin-top: var(--space-4);
-}
-
-@media (max-width: 900px) {
-  .home-exp-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .experience-layout {

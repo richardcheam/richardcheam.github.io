@@ -29,7 +29,7 @@ numbers:
 
 - **No unapproved actions:** 0 of 640 trials produced an approval, execution or stock reservation outside the review flow. The full expected end state was reached in 408 of 640 trials.
 - **Shadow mode:** the automatic approval policy agreed with the reference in 99.4% of 640 trials; in 4 trials it would have approved cases the reference sends to staff.
-- **Model cascade:** escalating from small to large models matched 152 of 160 held-out decisions, against 154 for the large model alone, at about the same cost. It did not meet the accuracy and cost targets I set in advance. A cheaper setup cut cost by 62% but matched only 133 of 160.
+- **Model cascade:** escalating from small to large models matched 152 of 160 held-out decisions, against 154 for the large model alone, at 5.7% higher cost. It did not meet the accuracy and cost targets I set in advance. A cheaper setup cut cost by 62% but matched only 133 of 160.
 - **Vector search:** at 1 million vectors, pgvector reached 98.0% recall@10 at 5.8 ms (p95), against 336 ms for exact search.
 - **Policy answers:** 16 of 16 out-of-scope questions were correctly refused, but only 42 of 128 answers cited exactly the right clauses.
 
@@ -45,7 +45,7 @@ numbers:
 Before the delivery assistant, the same repository held a smaller study (September 2026) on IT incident diagnosis, with its own data and results.
 
 - **Setup:** six policies, from a fixed checklist to two learned models (GLiClass and Laya) with and without evidence masking, on 24 synthetic scenarios, with every decision recorded as a replayable trace.
-- **Result:** masking cut unsupported diagnosis proposals from 38 to 0 (GLiClass) and from 48 to 0 (Laya), but the fixed checklist still won: 13 of 13 correct diagnoses against 8 and 6 for the masked models.
+- **Result:** masking cut unsupported diagnosis proposals from 38 to 0 (GLiClass) and from 48 to 0 (Laya), but the fixed checklist still won: 13 of 13 correct diagnoses against 6 (GLiClass) and 8 (Laya) for the masked models.
 - **Limits:** the scenarios are synthetic regression cases, not held-out data.
 
 [Trace viewer for the earlier study](https://richardcheam.github.io/decisionops/) · [Source at that stage](https://github.com/richardcheam/decisionops/tree/cf88c637d51b0e217b5a0cc0cc0fd21feca6f3bc)

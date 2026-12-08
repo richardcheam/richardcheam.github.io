@@ -3,7 +3,7 @@ title: "Roman2Khmer"
 area: "NLP"
 date: "November 2026"
 order: 3
-headline: "A 10 MB model converts chat-style romanised Khmer into Khmer script with an 8.95% character error rate on LLM-written messages; real-chat accuracy is still unmeasured."
+headline: "A small CPU pipeline (about 27 MB in all) converts chat-style romanised Khmer into Khmer script with an 8.95% character error rate on LLM-written messages; real-chat accuracy is still unmeasured."
 question: "Can a small model turn Khmer typed in Latin letters, with no standard spelling, into the Khmer words the writer meant?"
 approach: "I trained a character Transformer that proposes Khmer spellings for each Latin word, a reverse model that rechecks them, and a Khmer word-pair model that picks one spelling per word from context."
 stack: "Python · PyTorch (training) · NumPy (inference) · FastAPI · Docker · Hugging Face"
@@ -13,7 +13,7 @@ links:
   - { label: "Technical report (PDF)", url: "https://github.com/richardcheam/roman2khmer/blob/main/report/roman2khmer-technical-report.pdf" }
 numbers:
   - { value: "8.95%", label: "Character error rate on 450 LLM-written chat messages (also used for tuning, so optimistic)" }
-  - { value: "10.56 → 9.37%", label: "Error on 165 held-out messages with the reverse-model recheck turned on" }
+  - { value: "10.56 → 9.37%", label: "Error on 165 held-out messages with the reverse-model recheck turned on (earlier word model)" }
   - { value: "2.6M", label: "Parameters in the word model, about 10 MB, running on CPU with NumPy only" }
 ---
 
@@ -27,8 +27,8 @@ numbers:
 ## Results
 
 - **Messages:** 8.95% character error rate on 450 LLM-written chat messages. These messages were also used to choose decoding settings, so the figure is optimistic.
-- **Uncommon words:** on 148 less common words typed by one native speaker, 58.2% of spellings were converted exactly.
-- **Recheck:** on 165 held-out messages, the recheck lowered the error from 10.56% to 9.37%, and one judge preferred it in 17 of 24 differing messages.
+- **Uncommon words:** on 148 less common words typed by one native speaker, on average 58.2% of each word's spellings were converted exactly.
+- **Recheck:** on 165 held-out messages, with an earlier word model, the recheck lowered the error from 10.56% to 9.37%, and one judge preferred it in 17 of 24 differing messages.
 - **Speed:** about 0.9 s for a short message of new words on a laptop CPU.
 
 ## Limits
