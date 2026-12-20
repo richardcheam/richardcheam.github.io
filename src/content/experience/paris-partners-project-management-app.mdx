@@ -1,23 +1,22 @@
 ---
-title: "Internal project-management web app"
+title: "Project management web application"
 employer: paris-partners
 order: 1
-summary: "I co-designed the architecture and PostgreSQL schema of an internal project-management web app with another intern, and built its Vue.js front end, including role-based access for administrators and project members."
-problem: "The company tracked projects case by case, and as it grew, managers were losing the overview of project status."
-contribution: "I co-designed the architecture and PostgreSQL schema with the other developer intern and built the Vue.js front end on top of his Laravel APIs."
-outcome: "First phase delivered in two months: login, user and project administration, per-project pages and role-based permissions."
+summary: "I built the web interface for managing projects and project members, and co-designed the application architecture and database."
+problem: "Managers needed one place to see their projects and manage who had access to each one."
+contribution: "I co-designed the application architecture and PostgreSQL database and built the Vue.js interface."
+outcome: "In two months, we delivered an app where managers could oversee projects and give members the right access."
 domains: ["Web development", "Databases"]
 stack: "Vue 3 · Vuex · Vue Router · Laravel · PostgreSQL"
 cv:
   skills: ["Vue.js", "JavaScript", "PostgreSQL", "Database design", "REST APIs", "Role-based access control", "Scrum"]
-  short: "Co-designed the architecture and PostgreSQL schema of an internal project-management app and built its Vue.js front end with role-based access."
+  short: "Built the Vue.js interface for managing projects and member access, and co-designed the application and PostgreSQL database."
   evidence: []
 ---
 
 ## Situation
 
-- The company tracked projects case by case and needed one application to monitor and manage them all.
-- The team was three interns (two developers and a business analyst) and one supervisor, working in Scrum sprints.
+Managing multiple projects requires a central view of the projects and a way to give each person the right access.
 
 ## Task
 
@@ -25,12 +24,12 @@ Our team had two months to deliver the first phase. I was responsible for the Vu
 
 ## Action
 
-- **Architecture and database, with the other developer.** A three-tier design refined with our supervisor, and a PostgreSQL schema for users, organisations, projects, project roles and memberships, tested with SQL queries on sample data.
+- **Application design.** I co-designed the architecture and PostgreSQL schema for projects, users and access permissions, then checked the schema with sample data.
 - **The Vue.js front end.** Login and logout, password change, profile pages, and user and project administration (list, add, edit, soft delete), built on an open-source admin template.
 - **Role-based access.** Application administrators see every project and the administration menus; other users see only their own projects. Project administrators can add, edit and remove members, choosing from users not yet in the project.
 - **Per-project pages** generated from the project list, each with its own navigation.
 
-My teammate wrote most of the Laravel APIs; I connected the front end to them and helped on the back end when needed.
+I connected the interface to the Laravel APIs and contributed to back-end integration as needed.
 
 ## Result
 

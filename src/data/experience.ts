@@ -21,12 +21,11 @@ export const employers: Employer[] = [
   {
     key: "renault",
     name: "Renault Group",
-    unit: "Upstream Innovation & Emerging Technologies",
     role: "R&D AI Engineer",
     start: "2025-09",
     end: "2026-09",
     location: "Guyancourt, France",
-    scope: "Apprenticeship in an applied research team, building and evaluating speech, multimodal and LLM-serving prototypes for in-vehicle assistants and internal AI tools.",
+    scope: "I built and evaluated adaptive speech, image-to-text and AI model-serving prototypes.",
     domains: ["Speech AI", "LLM inference", "Multimodal assistants"],
   },
   {
@@ -36,7 +35,7 @@ export const employers: Employer[] = [
     start: "2025-05",
     end: "2025-09",
     location: "Évry, France",
-    scope: "Research internship on learned optimisers and their use in multi-objective deep learning.",
+    scope: "I tested ways to reduce the search for training settings and applied them to models with multiple objectives.",
     domains: ["Optimisation", "Multi-objective learning", "Deep learning"],
   },
   {
@@ -46,7 +45,7 @@ export const employers: Employer[] = [
     start: "2024-06",
     end: "2024-08",
     location: "Évry, France",
-    scope: "Research internship turning a longitudinal ageing survey into analysis-ready data and using it to study frailty.",
+    scope: "I prepared data from an ageing survey and used it to study how frailty changes over time.",
     domains: ["Data engineering", "Health data analysis"],
   },
   {
@@ -56,7 +55,7 @@ export const employers: Employer[] = [
     start: "2023-05",
     end: "2023-07",
     location: "Courbevoie, France",
-    scope: "Internship building an internal project-management web application.",
+    scope: "I built a web interface for managing projects, members and access permissions.",
     domains: ["Web development", "Databases"],
   },
 ];

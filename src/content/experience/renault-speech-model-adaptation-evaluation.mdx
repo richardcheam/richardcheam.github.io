@@ -1,17 +1,16 @@
 ---
-title: "Text-to-speech benchmarking and LoRA fine-tuning"
+title: "Comparing speech models and adapting them to new voices"
 employer: renault
 order: 3
 featured: true
-summary: "I built a benchmark framework that compared seven text-to-speech models on quality, intelligibility, voice cloning and speed, and a LoRA pipeline that fine-tuned Orpheus-TTS on two new speakers."
-problem: "The team needed to choose a text-to-speech model for the assistant, but each model had its own setup and published scores used different tests."
-contribution: "I built a framework that runs every model through the same tests and metrics, and a LoRA pipeline from raw recordings to a fine-tuned, quantised Orpheus-TTS."
-outcome: "I delivered a side-by-side benchmark and a listening playground for seven models, trained Orpheus-TTS adapters for two speakers, and exported quantised GGUF models for llama.cpp."
+summary: "I compared seven speech synthesis models for clarity, naturalness, voice similarity and speed, then adapted one model to two speakers."
+problem: "Published speech model scores use different tests, which makes it hard to compare how the models sound or how quickly they respond."
+contribution: "I built a shared benchmark, a listening tool and a pipeline that turns recordings into models adapted to individual voices."
+outcome: "I delivered a tool for listening to and comparing seven speech models, adapted Orpheus-TTS to two voices, and exported compact models for local use."
 domains: ["Speech AI", "Evaluation", "Fine-tuning"]
 stack: "Python · PyTorch · Unsloth · PEFT · Whisper · Silero VAD · SNAC · UTMOSv2 · SpeechBrain · Gradio · llama.cpp"
 numbers:
   - { value: "7", label: "Text-to-speech models evaluated with a shared 30-sentence test set" }
-  - { value: "30,669", label: "Clips of 2 to 15 s prepared for two speakers (about 42 h) from 69 h of conversations" }
   - { value: "2.9%", label: "Of Orpheus-TTS's 3.4B parameters trained by LoRA" }
 links:
   - { label: "Orpheus-TTS", url: "https://github.com/canopyai/Orpheus-TTS" }
@@ -19,7 +18,7 @@ links:
   - { label: "Unsloth", url: "https://github.com/unslothai/unsloth" }
   - { label: "SNAC", url: "https://github.com/hubertsiuzdak/snac" }
 related:
-  - { label: "Context-aware in-car voice assistant (prototype)", url: "/experience/renault-context-aware-voice-assistant/" }
+  - { label: "Voice assistant with adaptive speech", url: "/experience/renault-context-aware-voice-assistant/" }
 cv:
   skills: ["Text-to-speech", "LoRA", "Unsloth", "PEFT", "Speech evaluation", "Data pipelines", "Whisper", "Quantisation", "Gradio"]
   short: "Built a benchmark framework comparing seven text-to-speech models and a LoRA pipeline adapting Orpheus-TTS to new speakers, from raw audio to quantised model."
@@ -28,20 +27,20 @@ cv:
 
 ## Situation
 
-- Speech synthesis is the last step of the assistant, so it decides how the assistant sounds and adds to its response time.
+- A speech model affects both how an assistant sounds and how long someone waits to hear it.
 - Candidate models differ in naturalness, intelligibility, voice cloning, speed and memory, and each comes with its own environment and interface.
 - Adapting a model to a new voice needs clean, transcribed clips, and fully fine-tuning a 3B model is expensive, hence LoRA.
 
 ## Task
 
-My task was to give the team a consistent way to compare speech models and build a pipeline that could adapt Orpheus-TTS to two speakers, from raw recordings through quantised export.
+My task was to make speech models comparable and build a repeatable process for adapting one to new voices.
 
 ## Action
 
 - **Evaluation framework.** One wrapper interface for every model, each in its own environment, returning the same record: audio, duration, generation time and memory. Metrics run in separate environments too.
 - **Benchmarks.** A fixed set of 30 English sentences (conversational, spontaneous and long) for all models, and a ten-sentence cloning test for the four that support voice cloning.
 - **Playground.** A Gradio page to pick a model, type text, listen, and score the result.
-- **Speaker data pipeline.** Split 866 two-speaker recordings by channel, cut them into 2 to 15 s clips with Silero VAD, transcribed with Whisper and turned audio into SNAC codec tokens.
+- **Speaker data pipeline.** I separated the speakers, cut the audio into short clips, transcribed them, and converted the recordings into the format Orpheus-TTS uses for training.
 - **LoRA training.** Adapted Orpheus-TTS with Unsloth at four data sizes (300 to 15,000 clips) for one speaker and the largest size for the other, merged the adapters, and converted the model to GGUF at several quantisation levels for llama.cpp serving.
 
 ### How it works
@@ -54,7 +53,7 @@ My task was to give the team a consistent way to compare speech models and build
 
 ## Result
 
-I delivered a listening playground and a benchmark that made it possible to compare seven speech models using a shared test set. I also trained Orpheus-TTS adapters for two speakers and exported quantised GGUF models for llama.cpp.
+I delivered a listening playground and a benchmark that made it possible to compare seven speech models using a shared test set. I also adapted Orpheus-TTS to two voices and exported smaller models that could run locally with llama.cpp.
 
 | Model | Predicted quality (UTMOSv2) | Speed (× real time) | Note |
 |---|---|---|---|

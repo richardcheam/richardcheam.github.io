@@ -1,12 +1,12 @@
 ---
-title: "Learned optimisers for multi-objective deep learning"
+title: "Reducing the search for model training settings"
 employer: ibisc
 order: 1
 featured: true
-summary: "I benchmarked VeLO, a meta-learned optimiser, against tuned SGD, Adam and AdamW, then integrated it into multi-objective solvers and Pareto hypernetworks, measuring accuracy, hypervolume and training cost."
-problem: "VeLO is meant to remove hyperparameter tuning, but it had mostly been tested on single-objective tasks and against untuned baselines."
-contribution: "I built the benchmark and tuning pipeline, integrated VeLO into the LibMOON multi-objective library, and trained Pareto hypernetworks with VeLO (PHN-VeLO)."
-outcome: "On KMNIST, untuned VeLO averaged 97.24% accuracy across 10 runs against 96.79% for the best trial in a 50-trial AdamW search. With the same solver, VeLO achieved higher hypervolume than default Adam on six multi-task datasets."
+summary: "I tested whether an optimiser could match conventional training methods without a search for settings, then applied it to problems with competing goals."
+problem: "Finding the right settings for model training can take dozens of trial runs. A learned optimiser offers a way to reduce that search."
+contribution: "I built the comparison benchmark and integrated VeLO into a library for training models with competing objectives."
+outcome: "On KMNIST, untuned VeLO averaged 97.24% accuracy across 10 runs against 96.79% for the best trial in a 50-trial AdamW search. With the same solver, VeLO produced a better set of trade-offs than default Adam on six multi-task datasets, as measured by hypervolume."
 domains: ["Optimisation", "Multi-objective learning", "Meta-learning"]
 stack: "JAX · Flax · Optax · PyTorch · PyLO · LibMOON · Optuna"
 numbers:
@@ -31,11 +31,11 @@ cv:
 
 ## Task
 
-My supervisors asked me to benchmark VeLO against tuned optimisers and test whether it could learn a set of trade-offs between competing objectives (a Pareto front).
+I set out to benchmark VeLO against tuned optimisers and test whether it could learn a set of trade-offs between competing objectives (a Pareto front).
 
 ## Action
 
-The research questions came from my supervisors, and the hypernetwork configuration came from earlier work in the team. I built and ran the rest:
+I built and ran the benchmarks and used an existing research configuration for the hypernetwork experiments:
 
 - **Benchmark pipeline (JAX/Flax).** Four datasets, ResNet-1 to WideResNet-28-8, everything fixed except the optimiser; 10 runs each (5 on CIFAR-10).
 - **Tuning study (Optuna).** SGD, SGDM, Adam and AdamW: 50 Bayesian-search trials per optimiser and dataset, selected on validation accuracy.

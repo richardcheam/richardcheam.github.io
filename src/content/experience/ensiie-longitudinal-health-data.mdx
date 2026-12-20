@@ -1,10 +1,10 @@
 ---
-title: "Longitudinal health-survey data preparation (ELSA)"
+title: "Preparing ageing survey data for frailty research"
 employer: ensiie
 order: 1
-summary: "I wrote the Python code that prepares nine waves of the English Longitudinal Study of Ageing for analysis, computed frailty scores and compared how frailty changes with age across social groups."
-problem: "ELSA spans nine survey waves and over 14,000 changing variables, so preparing the data was the main obstacle to analysing it."
-contribution: "I mapped the variables across waves, wrote Python functions to extract, clean, encode and merge them, computed frailty scores, and documented the process."
+summary: "I prepared nine rounds of an ageing survey and compared how frailty changed over time across social groups."
+problem: "The survey followed the same people over time, but questions and variable names changed between waves, making it hard to compare their answers."
+contribution: "I wrote Python tools to match survey questions across years, combine participant records, and calculate frailty scores."
 outcome: "I delivered an analysis-ready dataset of 8,231 participants across seven survey waves, plotted frailty trajectories by social group, and documented the workflow for the next researcher."
 domains: ["Data engineering", "Longitudinal data", "Health data analysis"]
 stack: "Python · pandas · NumPy · Matplotlib · seaborn · Jupyter"
@@ -31,7 +31,7 @@ My task was to turn the survey waves into an analysis-ready dataset, use it to s
 
 ## Action
 
-I worked on my own, with weekly feedback from my supervisor. The frailty method and its variable coding came from published work (Searle et al., 2008; Koukouli, 2022).
+I built the preparation workflow and used published methods to define and code the frailty indicators (Searle et al., 2008 and Koukouli, 2022).
 
 - **Read and summarised the documentation** into a short report for later users of the data.
 - **Variable map.** Catalogued all 14,191 variables across waves 1 to 9 and assigned each to a survey module (health, cognition, finances, and so on) with prefix rules that can be extended with new modules.
@@ -43,7 +43,6 @@ I worked on my own, with weekly feedback from my supervisor. The frailty method 
 
 - **Data flow:** nine wave tables → variables grouped into modules → one module extracted per wave → static variables checked → frailty variables encoded → score per wave → waves merged on the participant ID → long format → plots by group.
 - **Frailty score:** the share of deficits present among the frailty variables available in that wave (53 to 56 of the 57), computed only for people with at least 30 answered. Waves 1 and 2 were left out because they contain too few of the variables.
-- **Tooling:** I started with PySpark, hit memory limits on my local machine, and moved to pandas only.
 
 ## Result
 
