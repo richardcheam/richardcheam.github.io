@@ -44,7 +44,7 @@ My task was to serve long requests from more users at once and measure both how 
 - **Serving stack.** Ran open-weight models with vLLM across two GPUs.
 - **Startup and memory fixes.** Diagnosed GPU memory taken by the Linux file cache, chose kernels that fit, and fixed a FlashInfer autotune cache issue, now proposed upstream as a draft vLLM pull request.
 - **SuperInfer ideas in a recent vLLM.** A CPU KV-cache tier with asynchronous copies, request scoring inspired by SuperInfer's scheduler, guarded proactive request rotation, and GH200 topology detection. This is an adaptation, not a port of the full system.
-- **Benchmark client.** Exact-length prompts and a streaming client with a fixed number of concurrent users, reporting throughput from the server's own token counts.
+- **Benchmark client.** I generated prompts of exact token lengths, held concurrency fixed, and used the server's token counts for aggregate throughput. I measured time to first token and the gap between streamed chunks separately so the benchmark could distinguish how quickly a reply starts from how smoothly it continues.
 
 ### How it works
 
@@ -67,7 +67,7 @@ I delivered a working model server and a benchmark to measure its capacity. With
 
 - **More throughput and much faster first tokens** at all four points.
 - **Less smooth streaming:** the median gap between streamed chunks grew, for example from 13 to 40 ms at 8K with 32 users. The profile trades smoothness for capacity.
-- **Stable under load:** a separate 100-user run with short prompts (1K tokens in, up to 256 out) completed all 200 requests, with a mean wait of 21 s for the first token.
+- **Separate capacity test:** with 100 concurrent users sending 1K-token prompts and generating up to 256 tokens each, all 200 requests completed. Mean time to first token was 21 seconds. This test measured request completion at high concurrency with a shorter workload than the benchmark above.
 
 ## Limitations
 

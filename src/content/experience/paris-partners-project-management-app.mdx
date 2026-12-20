@@ -27,10 +27,10 @@ Our team had two months to deliver the first phase. I was responsible for the Vu
 - **Application design.** I co-designed the architecture and PostgreSQL schema for projects, users and access permissions, then checked the schema with sample data.
 - **The Vue.js front end.** Login and logout, password change, profile pages, and user and project administration (list, add, edit, soft delete), built on an open-source admin template.
 - **Role-based access.** Application administrators see every project and the administration menus; other users see only their own projects. Project administrators can add, edit and remove members, choosing from users not yet in the project.
-- **Per-project pages** generated from the project list, each with its own navigation.
+- **Project-specific navigation.** I generated a page and navigation for each project in the list. When a project administrator added members, the interface offered only users who were eligible to join.
 
 I connected the interface to the Laravel APIs and contributed to back-end integration as needed.
 
 ## Result
 
-Our team delivered the first phase in two months. Managers could administer users and projects in one place, and project members could open their own project pages. Project administrators could manage membership directly from those pages.
+Our team delivered the first phase in two months. An application administrator could create a project and manage users from the same interface. A project administrator could open that project's page and add or remove members, while a regular member could navigate to the projects they belonged to. The Vue.js interface connected those workflows to the Laravel API and PostgreSQL data model I helped design.

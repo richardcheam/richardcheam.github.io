@@ -29,8 +29,10 @@ I set out to give a text-only assistant access to that information and make each
 
 ## Action
 
-I combined a vision model with optical character recognition, which reads text from images. I tracked the source of each value and flagged disagreements between the two systems. I exposed the tool through MCP and built repeatable checks for extracted text, numbers and units.
+- **Read the image in two ways.** I used a vision model to interpret the page and optical character recognition (OCR) to extract exact text, numbers and units. I gave the assistant structured fields it could use in an answer.
+- **Make each value traceable.** I tagged each result with its source. For numeric values, I required an exact match to mark the value as verified. Disagreements remained visible as conflicts, and missing values could be returned as unknown.
+- **Make the tool callable and testable.** I exposed the service through the Model Context Protocol (MCP). I added replayable examples for checking text, values and units, plus tests for the response format that run without loading a model.
 
 ## Result
 
-I delivered a working tool callable from Claude Code and OpenCode. It extracted text and values from screenshots and PDF pages and returned them with source information the assistant could use in its answer.
+I delivered a working prototype callable from Claude Code and OpenCode. A text-only assistant could submit a screenshot or the first page of a PDF and receive structured evidence with the text, values, units and sources it needed to answer a question. It could identify a disputed value from the tool response. The replayable cases let me exercise the extraction workflow separately from the assistant's final wording.

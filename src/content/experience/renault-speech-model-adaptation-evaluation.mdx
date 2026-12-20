@@ -37,9 +37,9 @@ My task was to make speech models comparable and build a repeatable process for 
 
 ## Action
 
-- **Evaluation framework.** One wrapper interface for every model, each in its own environment, returning the same record: audio, duration, generation time and memory. Metrics run in separate environments too.
+- **Make results comparable.** I gave each model a wrapper that returned the same fields: audio, duration, generation time and memory. Model and metric dependencies could run in separate environments, while the benchmark could collect and compare the results through one interface.
 - **Benchmarks.** A fixed set of 30 English sentences (conversational, spontaneous and long) for all models, and a ten-sentence cloning test for the four that support voice cloning.
-- **Playground.** A Gradio page to pick a model, type text, listen, and score the result.
+- **Make the comparison audible.** I built a Gradio interface where someone could enter the same text for different models, listen to the output, and rate it alongside the automated measurements.
 - **Speaker data pipeline.** I separated the speakers, cut the audio into short clips, transcribed them, and converted the recordings into the format Orpheus-TTS uses for training.
 - **LoRA training.** Adapted Orpheus-TTS with Unsloth at four data sizes (300 to 15,000 clips) for one speaker and the largest size for the other, merged the adapters, and converted the model to GGUF at several quantisation levels for llama.cpp serving.
 
@@ -67,7 +67,7 @@ I delivered a listening playground and a benchmark that made it possible to comp
 
 *Table 1. Means over completed runs in the 30-sentence test set. Speed is seconds of audio per second of generation, so higher is faster. Hardware and model versions were not recorded per run.*
 
-- **Model selection:** Higgs Audio V2 and Index-TTS2 led on predicted quality. Pocket TTS generated speech at 2.33× real time on CPU.
+- **Model selection:** Higgs Audio V2 and Index-TTS2 led on predicted quality, at 3.56 and 3.48 out of 5. Both generated audio more slowly than real time in the recorded runs. Pocket TTS scored 3.27 and generated audio at 2.33× real time on CPU, giving a concrete option when response speed matters.
 - **Voice cloning:** Index-TTS2 matched the reference speaker best (similarity 0.87 and 0.75 for the two voices); VoxCPM 1.5 had the lowest error on one voice (WER 0.005), from a single reference clip.
 - **Speaker adaptation.** Each 15,000-clip run took about 14 h; validation loss fell from about 4.5 at the first evaluation to 4.35 and 4.38. On 14 generated clips, Whisper's transcripts matched the input poorly (WER about 1.09); listening suggested the voice moved toward the target speaker from about 300 clips.
 - **Quantised models** sounded close to the full-precision one in informal listening; memory and speed were not measured.

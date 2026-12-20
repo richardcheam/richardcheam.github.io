@@ -38,7 +38,7 @@ I set out to benchmark VeLO against tuned optimisers and test whether it could l
 I built and ran the benchmarks and used an existing research configuration for the hypernetwork experiments:
 
 - **Benchmark pipeline (JAX/Flax).** Four datasets, ResNet-1 to WideResNet-28-8, everything fixed except the optimiser; 10 runs each (5 on CIFAR-10).
-- **Tuning study (Optuna).** SGD, SGDM, Adam and AdamW: 50 Bayesian-search trials per optimiser and dataset, selected on validation accuracy.
+- **Measure the cost of finding good settings.** I used Optuna to run 50 Bayesian-search trials per baseline optimiser and dataset where tuning was run. I selected settings on validation accuracy and recorded both test accuracy and search time, so I could compare the cost of finding a configuration with the cost of training once.
 - **VeLO in LibMOON.** Swapped VeLO's PyTorch port into the library's base solver so every gradient-based solver could use it. Added a time-series solver class, and fixed MOO-SVGD, GradHV, PMGDA and PMTL on multi-digit image tasks.
 - **PHN-VeLO.** Trained Pareto hypernetworks with VeLO instead of Adam on dSprites with 2, 3 and 4 tasks.
 
@@ -51,7 +51,7 @@ I built and ran the benchmarks and used an existing research configuration for t
 
 ## Result
 
-My benchmark identified where VeLO could save a hyperparameter search. On KMNIST, untuned VeLO averaged 97.24% accuracy across 10 runs, compared with 96.79% for the best trial in a 50-trial AdamW search. In LibMOON, VeLO achieved higher hypervolume than default Adam on six multi-task datasets with the same solver.
+I delivered a benchmark and a LibMOON integration that let me test VeLO both as a standalone optimiser and as the update rule inside multi-objective solvers. The benchmark identified where VeLO could save a hyperparameter search. On KMNIST, untuned VeLO averaged 97.24% accuracy across 10 runs, compared with 96.79% for the best trial in a 50-trial AdamW search. In LibMOON, VeLO achieved higher hypervolume than default Adam on six multi-task datasets with the same solver.
 
 ### 1. VeLO against tuned optimisers
 

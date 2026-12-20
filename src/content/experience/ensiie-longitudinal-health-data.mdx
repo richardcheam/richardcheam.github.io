@@ -35,7 +35,7 @@ I built the preparation workflow and used published methods to define and code t
 
 - **Read and summarised the documentation** into a short report for later users of the data.
 - **Variable map.** Catalogued all 14,191 variables across waves 1 to 9 and assigned each to a survey module (health, cognition, finances, and so on) with prefix rules that can be extended with new modules.
-- **Preparation functions** in Python: extract one module across waves, check variables that should never change (date of birth, sex) and repair inconsistent answers instead of dropping people, encode survey codes, impute missing ages, and convert the merged wide table to long format.
+- **Preserve each participant's history.** I joined survey waves by participant ID, checked fields that should stay fixed, and handled discrepancies before merging. I recoded survey responses, filled missing ages, and reshaped the data into one row per participant and survey wave so trajectories could be plotted over time.
 - **Frailty index.** Encoded 57 health-deficit variables and computed a frailty score per person and wave.
 - **Guideline.** A diagram of the full process, from raw wave files to plots, for the next person working on ELSA.
 
@@ -48,7 +48,7 @@ I built the preparation workflow and used published methods to define and code t
 
 - **An analysis-ready dataset:** 8,231 participants of the 2002 cohort in one merged frailty table of 415 variables, covering waves 3 to 9.
 - **Frailty trajectories by group:** social class, social deprivation, couple status and gender. Plots suggested higher frailty in the lowest social class than in the highest, lower frailty for people reporting no deprivation, and higher frailty for women at older ages.
-- **A reusable guideline** and documented functions, intended for a postdoctoral researcher continuing the work on ELSA.
+- **A reusable workflow.** I documented the path from raw survey files and variable definitions to the merged dataset and group plots. A researcher could reuse the same extraction and preparation steps for another survey module.
 
 ## Limitations
 

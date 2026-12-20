@@ -33,8 +33,12 @@ I set out to demonstrate a voice assistant that could respond to those cues in a
 
 ## Action
 
-I combined speech recognition with separate checks for tone and surrounding sounds. I used the detected cues to guide the response and choose a speaking style. When the signals disagreed, I carried that uncertainty through to the response. I streamed the audio so playback could start while the rest of the reply was still being generated.
+- **Separate words from sound cues.** I ran speech recognition alongside audio analysis so a sound could still be detected when nobody was speaking. I combined the transcript, tone estimates and sound events into one record for each turn.
+- **Carry uncertainty through the reply.** I retained both estimates when the tone detectors disagreed. The transcript established what the speaker said, while audio cues could guide what the assistant addressed first and how it spoke.
+- **Turn context into a speaking style.** I prepared voice reference clips ahead of time and used detected events to select a matching style at runtime. The demo streamed the generated audio and stopped playback if the user interrupted.
 
 ## Result
 
-I delivered a live demo that adapted the spoken response to the situation. It could speak more slowly and calmly when it detected crying, or use a firmer delivery when it detected an alarm. In one recorded turn, the first audio arrived 3.16 seconds after the speaker finished.
+I demonstrated the full conversation loop, from microphone input to an adapted spoken reply. The demo could choose a slower, calmer delivery for crying and a firmer delivery for an alarm.
+
+In one recorded turn, playback began **3.16 seconds** after the speaker finished. Speech recognition took about 1.15 seconds, audio-context analysis about 0.43 seconds, and speech synthesis produced its first audio about 0.31 seconds after it started. Unit tests covered how the prototype parsed, combined and routed the audio cues.
