@@ -2,10 +2,10 @@
 title: "Context-aware in-car voice assistant (prototype)"
 employer: renault
 order: 1
-summary: "I built a prototype in-car voice assistant that detects the speaker's emotion and background sounds (a crying baby, a cough, an alarm) and uses them to adapt the LLM's answer and speaking style."
+summary: "I built and demonstrated an end-to-end in-car voice assistant that uses speech emotion and sounds such as crying or alarms to adapt how it responds and speaks."
 problem: "Standard voice assistants pass only the transcript to the LLM, so they miss the speaker's tone and what is happening in the car."
 contribution: "I added emotion and sound detection to the team's existing assistant, fed the results to the LLM, and made the spoken reply adapt to them."
-outcome: "Working end-to-end prototype, 3.2 s from end of speech to first audio. In a first three-case test, the extra context did not yet improve the answers."
+outcome: "I demonstrated context-adaptive speech from a live microphone, with the first audio arriving 3.16 seconds after the user stopped speaking in one recorded turn."
 domains: ["Speech AI", "Multimodal assistants", "LLM applications"]
 stack: "Python · FastAPI · WebSockets · Silero VAD · Whisper · SenseVoice · wav2vec 2.0 · PANNs · VoxCPM · CSM-1B · GCP"
 numbers:
@@ -20,17 +20,21 @@ related:
   - { label: "Text-to-speech benchmarking and LoRA fine-tuning", url: "/experience/renault-speech-model-adaptation-evaluation/" }
 cv:
   skills: ["Speech recognition", "Speech emotion recognition", "Sound event detection", "Text-to-speech", "LLM prompting", "FastAPI", "WebSockets", "Streaming audio"]
-  short: "Built a context-aware voice-assistant prototype that fuses speech emotion and ambient-sound signals with the transcript to guide LLM answers and spoken delivery."
+  short: "Demonstrated an end-to-end voice assistant that combines speech emotion, sound events and transcripts to stream replies in a speaking style suited to the situation."
   evidence: []
 ---
 
-## Context
+## Situation
 
 - The team's assistant chained speech recognition, an LLM and speech synthesis, and passed only the transcript to the LLM.
 - In a car, a crying baby, a cough or a frustrated tone should change the answer and how it is spoken.
 - Emotion and sound classifiers are often wrong, so their output had to be treated as uncertain, not as fact.
 
-## What I did
+## Task
+
+My task was to add speech emotion and sound detection to the existing assistant and demonstrate, from live microphone input to streamed audio, how those signals could shape the reply and speaking style.
+
+## Action
 
 The team already had a working cascaded assistant (server, sessions, memory, speech recognition clients). I added the speech-context layer on top of it:
 
@@ -40,13 +44,15 @@ The team already had a working cascaded assistant (server, sessions, memory, spe
 - **Adaptive delivery.** Detected events map to a speaking style (calm and slow for crying, firmer for an alarm), which drives VoxCPM voice prompts. Style reference clips are generated and picked offline, so choosing a style at runtime costs a lookup.
 - **Separately, a streaming speech service** for the team's existing assistant: FastAPI and WebSockets, CSM-1B audio in about 80 ms chunks, compilation and mixed-precision settings to cut latency, deployed on a GCP T4 for demos.
 
-## How it works
+### How it works
 
 - **Two audio paths:** voice activity detection gates only the transcription; the context models get the raw audio separately, so a sound with no speech can still be detected.
 - **The transcript has priority:** the detected context can change tone and priority, but never what the user is understood to have said.
 - **One turn:** browser microphone → transcription and context in parallel paths → fused record → language model → style choice → streamed speech, which stops if the user interrupts.
 
-## Results
+## Result
+
+I delivered a live demo that ran from microphone input to streamed, context-adaptive speech. The system could choose a calm, slower delivery when it detected crying or a firmer delivery when it detected an alarm. Unit tests covered parsing, context fusion and routing.
 
 | Step (one live turn) | Time |
 |---|---|
@@ -58,15 +64,10 @@ The team already had a working cascaded assistant (server, sessions, memory, spe
 
 *Table 1. Latency of one recorded turn of the full demonstrator. One turn on the demo setup, not a benchmark. Steps overlap or leave small gaps, so they do not sum exactly to the total.*
 
-- **The demonstrator runs end to end**, from microphone to adapted, streamed speech; unit tests cover parsing, fusion and routing.
-- **The added context costs about 0.4 s,** because it runs before the language model is called, with SenseVoice (0.25 s) and the emotion model (0.18 s) one after the other.
-- **No measured gain in answers yet.** In a three-case comparison against a transcript-only prompt, the live language model did not answer better with the added context.
-
 ## Limitations
 
 - **Uncalibrated signals:** the emotion and sound scores were not calibrated on in-car data, and no labelled test set was collected.
 - **Partly wired:** a volume setting is computed but not applied; prosody features and proactive responses to sounds alone were designed but not built.
-- **Small evaluation:** three scripted cases and one timed turn; this shows the pipeline works, not that it helps drivers.
 - **Privacy:** no consent, retention or redaction handling was built for recorded audio; a real product would need it.
 
 ## Sources

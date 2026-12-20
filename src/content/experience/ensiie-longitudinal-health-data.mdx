@@ -5,7 +5,7 @@ order: 1
 summary: "I wrote the Python code that prepares nine waves of the English Longitudinal Study of Ageing for analysis, computed frailty scores and compared how frailty changes with age across social groups."
 problem: "ELSA spans nine survey waves and over 14,000 changing variables, so preparing the data was the main obstacle to analysing it."
 contribution: "I mapped the variables across waves, wrote Python functions to extract, clean, encode and merge them, computed frailty scores, and documented the process."
-outcome: "A merged dataset of 8,231 participants (415 variables, waves 3 to 9), first frailty comparisons across social groups, and a written guideline for the next researcher."
+outcome: "I delivered an analysis-ready dataset of 8,231 participants across seven survey waves, plotted frailty trajectories by social group, and documented the workflow for the next researcher."
 domains: ["Data engineering", "Longitudinal data", "Health data analysis"]
 stack: "Python · pandas · NumPy · Matplotlib · seaborn · Jupyter"
 numbers:
@@ -16,17 +16,20 @@ links:
   - { label: "ELSA study", url: "https://www.elsa-project.ac.uk/" }
 cv:
   skills: ["Python", "pandas", "Data cleaning", "Longitudinal data", "Feature engineering", "Data visualisation", "Technical documentation"]
-  short: "Built Python data-preparation functions for nine waves of the ELSA ageing survey and computed frailty scores for 8,231 participants."
+  short: "Built Python data-preparation functions for nine waves of the ELSA ageing survey and assembled a frailty-analysis dataset covering 8,231 participants."
   evidence: []
 ---
 
-## Context
+## Situation
 
 - ELSA (English Longitudinal Study of Ageing) surveys people aged 50 and over in England every two years since 2002. It comes with 38 documentation PDFs and 69 data tables.
 - The same people are followed over time, with gaps, mixed data types and questions that change between waves, which standard tabular tools handle poorly.
-- The goal of this research internship was to work out how to manage this data and leave a guideline for later researchers.
 
-## What I did
+## Task
+
+My task was to turn the survey waves into an analysis-ready dataset, use it to study frailty over time, and document the workflow for the next researcher.
+
+## Action
 
 I worked on my own, with weekly feedback from my supervisor. The frailty method and its variable coding came from published work (Searle et al., 2008; Koukouli, 2022).
 
@@ -36,13 +39,13 @@ I worked on my own, with weekly feedback from my supervisor. The frailty method 
 - **Frailty index.** Encoded 57 health-deficit variables and computed a frailty score per person and wave.
 - **Guideline.** A diagram of the full process, from raw wave files to plots, for the next person working on ELSA.
 
-## How it works
+### How it works
 
 - **Data flow:** nine wave tables → variables grouped into modules → one module extracted per wave → static variables checked → frailty variables encoded → score per wave → waves merged on the participant ID → long format → plots by group.
 - **Frailty score:** the share of deficits present among the frailty variables available in that wave (53 to 56 of the 57), computed only for people with at least 30 answered. Waves 1 and 2 were left out because they contain too few of the variables.
 - **Tooling:** I started with PySpark, hit memory limits on my local machine, and moved to pandas only.
 
-## Results
+## Result
 
 - **An analysis-ready dataset:** 8,231 participants of the 2002 cohort in one merged frailty table of 415 variables, covering waves 3 to 9.
 - **Frailty trajectories by group:** social class, social deprivation, couple status and gender. Plots suggested higher frailty in the lowest social class than in the highest, lower frailty for people reporting no deprivation, and higher frailty for women at older ages.

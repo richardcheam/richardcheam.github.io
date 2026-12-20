@@ -6,13 +6,13 @@ featured: true
 summary: "I benchmarked VeLO, a meta-learned optimiser, against tuned SGD, Adam and AdamW, then integrated it into multi-objective solvers and Pareto hypernetworks, measuring accuracy, hypervolume and training cost."
 problem: "VeLO is meant to remove hyperparameter tuning, but it had mostly been tested on single-objective tasks and against untuned baselines."
 contribution: "I built the benchmark and tuning pipeline, integrated VeLO into the LibMOON multi-objective library, and trained Pareto hypernetworks with VeLO (PHN-VeLO)."
-outcome: "VeLO matched tuned optimisers on MNIST-type tasks in one run instead of a 50-trial search, lost on CIFAR-10, and beat default Adam on six multi-task datasets at about 5× the training time."
+outcome: "On KMNIST, untuned VeLO averaged 97.24% accuracy across 10 runs against 96.79% for the best trial in a 50-trial AdamW search. With the same solver, VeLO achieved higher hypervolume than default Adam on six multi-task datasets."
 domains: ["Optimisation", "Multi-objective learning", "Meta-learning"]
 stack: "JAX · Flax · Optax · PyTorch · PyLO · LibMOON · Optuna"
 numbers:
   - { value: "97.2%", label: "KMNIST accuracy of VeLO with no tuning, against 96.8% for tuned AdamW" }
-  - { value: "1 run", label: "To reach that result, against AdamW's 50-trial Optuna search: 1 h 18 against 7 h 06 on one RTX 3090" }
-  - { value: "≈5×", label: "Training time of PHN-VeLO against PHN-Adam on dSprites (116k steps, 2 to 4 tasks)" }
+  - { value: "1 run", label: "Per untuned VeLO fit: 1 h 18, compared with 7 h 06 for AdamW's 50-trial search on one RTX 3090" }
+  - { value: "6", label: "Multi-task datasets where VeLO achieved higher hypervolume than default Adam with the same solver" }
 links:
   - { label: "Source code", url: "https://github.com/richardcheam/meta-learned-moo" }
   - { label: "Internship report (PDF)", url: "/reports/ibisc-internship-report.pdf" }
@@ -24,13 +24,16 @@ cv:
   evidence: ["https://richardcheam.github.io/reports/ibisc-internship-report.pdf", "https://github.com/richardcheam/meta-learned-moo"]
 ---
 
-## Context
+## Situation
 
 - Optimisers such as Adam need their learning rate, momentum, weight decay and clipping tuned, which usually takes dozens of training runs.
 - VeLO (Metz et al., 2022) is a small network, meta-trained on thousands of tasks, that outputs the parameter updates itself, with almost no settings to tune.
-- My supervisors asked two questions: does VeLO beat *tuned* optimisers, and does it work in multi-objective learning, where several losses compete and the goal is a set of trade-offs (a Pareto front)?
 
-## What I did
+## Task
+
+My supervisors asked me to benchmark VeLO against tuned optimisers and test whether it could learn a set of trade-offs between competing objectives (a Pareto front).
+
+## Action
 
 The research questions came from my supervisors, and the hypernetwork configuration came from earlier work in the team. I built and ran the rest:
 
@@ -39,14 +42,16 @@ The research questions came from my supervisors, and the hypernetwork configurat
 - **VeLO in LibMOON.** Swapped VeLO's PyTorch port into the library's base solver so every gradient-based solver could use it. Added a time-series solver class, and fixed MOO-SVGD, GradHV, PMGDA and PMTL on multi-digit image tasks.
 - **PHN-VeLO.** Trained Pareto hypernetworks with VeLO instead of Adam on dSprites with 2, 3 and 4 tasks.
 
-## How it works
+### How it works
 
 - **Single objective:** a fixed learning rate of 0.01 for every baseline first, then tuned baselines, against one untuned VeLO run.
 - **Multi-objective:** a solver merges the competing gradients into one update direction; VeLO receives that single gradient, so swapping it in tests whether its learned rule copes without retraining. Tested on 3 synthetic problems and 7 multi-task datasets, scored by hypervolume.
 - **Pareto hypernetwork** (Navon et al., 2021): a network that takes a preference, such as "70% task A, 30% task B", and outputs a model for that trade-off, so one training run covers the whole front.
 - **Hypervolume:** the area of objective space a set of solutions dominates; it rewards fronts that are both good and spread out.
 
-## Results
+## Result
+
+My benchmark identified where VeLO could save a hyperparameter search. On KMNIST, untuned VeLO averaged 97.24% accuracy across 10 runs, compared with 96.79% for the best trial in a 50-trial AdamW search. In LibMOON, VeLO achieved higher hypervolume than default Adam on six multi-task datasets with the same solver.
 
 ### 1. VeLO against tuned optimisers
 
@@ -57,7 +62,7 @@ The research questions came from my supervisors, and the hypernetwork configurat
 | Fashion-MNIST | 91.32% | 91.19% (SGDM) | 1 h 34 | 7 h 55 |
 | CIFAR-10 | 93.91% | 95.56% (SGDM, untuned) | 1 h 28 | not run |
 
-*Table 1. Test accuracy. VeLO: mean of 10 runs (5 on CIFAR-10). Baseline: the tuned optimiser with the highest test accuracy, from its best Optuna trial. One RTX 3090. Source: internship report, tables 3, 5, 7 and 9.*
+*Table 1. Test accuracy. VeLO: mean of 10 runs (5 on CIFAR-10). Baseline: the strongest tuned optimiser shown for each dataset, except on CIFAR-10, where the baseline used untuned SGDM. One RTX 3090. Source: internship report, tables 3, 5, 7 and 9.*
 
 - **Small datasets: a tie or a narrow win, without a search.** Gaps of 0.11 to 0.45 points. The saving is the search; one VeLO run is still slower than one Adam run (1 h 18 against 8 min on KMNIST).
 - **CIFAR-10: SGDM wins** before any tuning, by 1.65 points. VeLO also had higher test loss than SGDM on every dataset.

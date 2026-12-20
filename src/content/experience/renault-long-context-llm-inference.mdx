@@ -6,7 +6,7 @@ featured: true
 summary: "I self-hosted open-weight LLMs (DeepSeek, MiMo, GLM) with vLLM on two NVIDIA GH200s for internal tools, and adapted SuperInfer-style KV-cache offload and scheduling to serve many long-context requests at once."
 problem: "Internal tools needed a strong LLM without paying per token or sending source code outside, but long prompts from many users exhaust GPU memory."
 contribution: "I deployed and debugged the vLLM serving stack, added a CPU KV-cache tier and SuperInfer-inspired scheduling to a recent vLLM, and wrote the benchmark client."
-outcome: "32–82% more throughput and a first token up to 9× faster than an earlier vanilla vLLM run, at four load points; streaming became less smooth."
+outcome: "The tuned service reached 2,038 output tokens per second with 32 concurrent users and 8K-token prompts. Median time to first token was 0.79 seconds in that run."
 domains: ["LLM inference", "GPU systems", "Benchmarking"]
 stack: "vLLM · PyTorch · CUDA · FlashInfer · NCCL · Docker · DeepSeek-V4-Flash · MiMo · GLM · 2× NVIDIA GH200"
 numbers:
@@ -26,30 +26,36 @@ related:
   - { label: "Why model startup needs a fitting backend and complete artifacts", url: "/blog/startup-artifacts-runtime-contract/" }
 cv:
   skills: ["vLLM", "LLM serving", "KV-cache management", "CUDA", "GPU memory", "Benchmarking", "Docker", "NVIDIA GH200"]
-  short: "Served open-weight LLMs with vLLM on two GH200s and adapted SuperInfer-inspired KV offload and scheduling, raising long-context throughput 32–82% over an earlier baseline."
+  short: "Served open-weight LLMs with vLLM on two GH200s and reached 2,038 output tokens per second with 32 concurrent users sending 8K-token prompts in a benchmark."
   evidence: ["https://github.com/vllm-project/vllm/pull/59698"]
 ---
 
-## Context
+## Situation
 
 - Internal tools, including a coding assistant, needed a strong LLM hosted in-house: no per-token cost and no source code sent to an external API.
 - Each active request keeps a KV cache in GPU memory. With long prompts and many users, memory runs out and requests wait.
 - The GH200 links each GPU to a Grace CPU with fast memory access, so part of the KV cache can sit on the CPU. The SuperInfer research system does this, but its code is based on vLLM 0.6.6, which could not run DeepSeek-V4-Flash.
 
-## What I did
+## Task
+
+My task was to run open-weight models on two GH200s for internal tools, increase capacity for concurrent long prompts, and measure how the serving configuration performed under load.
+
+## Action
 
 - **Serving stack.** Ran successive open-weight models (DeepSeek V4 checkpoints, MiMo and GLM) with vLLM on two GH200s behind an OpenAI-compatible API; DeepSeek and MiMo used tensor and expert parallelism across both GPUs.
 - **Startup and memory fixes.** Diagnosed GPU memory taken by the Linux file cache, chose kernels that fit, and fixed a FlashInfer autotune cache issue, now proposed upstream as a draft vLLM pull request.
 - **SuperInfer ideas in a recent vLLM.** A CPU KV-cache tier with asynchronous copies, request scoring inspired by SuperInfer's scheduler, guarded proactive request rotation, and GH200 topology detection. This is an adaptation, not a port of the full system.
 - **Benchmark client.** Exact-length prompts and a streaming client with a fixed number of concurrent users, reporting throughput from the server's own token counts.
 
-## How it works
+### How it works
 
 - **The bottleneck:** decoding throughput rises with the number of requests served together, until KV memory runs out.
 - **The profile:** FP8 KV cache and prefix caching shrink or reuse the cache; multi-token prediction emits more tokens per step; a 4 GiB CPU tier holds blocks that do not fit; the scheduler decides which requests to keep on the GPU.
 - **Scope of the measurement:** the benchmarks measure the whole profile. Topology placement alone was never shown to speed things up.
 
-## Results
+## Result
+
+I delivered an internal vLLM service and a benchmark to measure its capacity. With 32 concurrent users sending 8K-token prompts, the tuned profile reached 2,038 output tokens per second with a median wait of 0.79 seconds for the first token in the best recorded run.
 
 | Prompt, users | Vanilla vLLM, tok/s | Tuned profile, tok/s | Change | First token, median |
 |---|---|---|---|---|

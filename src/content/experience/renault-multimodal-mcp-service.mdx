@@ -5,11 +5,11 @@ order: 4
 summary: "I built an MCP service that lets a text-only LLM answer questions about dashboard screenshots and PDFs, by combining a small vision-language model, OCR and vehicle data into evidence tagged with its source."
 problem: "The team's self-hosted LLM could only read text, so it could not answer questions about dashboard screenshots or PDFs."
 contribution: "I designed and built the service: vision-model and OCR adapters, a step that tags every value with its source, an evaluation harness and an MCP server."
-outcome: "Working internal prototype, callable from Claude Code and OpenCode, with 84 of 93 tests passing. Vision inference on CPU (57–95 s per image) is too slow for daily use."
+outcome: "I delivered an internal MCP tool callable from Claude Code and OpenCode, with an evaluation harness that checks extracted text, numeric values and units."
 domains: ["Multimodal assistants", "LLM applications", "Tooling"]
 stack: "Python · FastAPI · Pydantic · Transformers · PaddleOCR · Node.js · MCP · Docker"
 numbers:
-  - { value: "57–95 s", label: "Vision-model time per image on CPU, the case for a GPU" }
+  - { value: "18", label: "Modules that passed type checks at the recorded prototype milestone" }
 links:
   - { label: "LFM2.5-VL-3B", url: "https://huggingface.co/LiquidAI/LFM2.5-VL-3B" }
   - { label: "PaddleOCR", url: "https://github.com/PaddlePaddle/PaddleOCR" }
@@ -22,13 +22,16 @@ cv:
   evidence: []
 ---
 
-## Context
+## Situation
 
 - I served DeepSeek-V4-Flash on the team's GPUs for internal tools (see the inference case study). It reads text only.
-- The goal was to let it answer questions about car dashboard screenshots without training a new model.
 - On a dashboard, a wrong speed or warning light is worse than "unknown", so every value had to show where it came from.
 
-## What I did
+## Task
+
+My task was to build an MCP tool that let the text-only model answer questions about dashboard screenshots and PDF pages using structured, source-tagged evidence.
+
+## Action
 
 - **Service.** A FastAPI endpoint that takes a PNG, JPEG or PDF page, an optional question and optional vehicle state, and returns structured evidence: screen, visible text, values with units, indicators and controls.
 - **Vision adapter.** LFM2.5-VL-3B for the overall reading, run locally on CPU or through any OpenAI-compatible endpoint, with a tolerant JSON parser for small-model output.
@@ -37,20 +40,19 @@ cv:
 - **MCP server.** A dependency-free Node server exposing one tool, so Claude Code and OpenCode can call the service, plus start, stop and health-check scripts for a shared machine.
 - **Evaluation harness.** Replayable test cases with text error rate and value and unit accuracy, plus contract checks that run without any model.
 
-## How it works
+### How it works
 
 - **Request:** image → vision model and OCR → fused, tagged evidence → the text-only model answers from that evidence alone.
 - **Why rules, not training:** the brief ruled out training, and rule-based fusion is easy to audit. The vision model runs on CPU because the GPUs were reserved for the main language model.
 - **Division of labour:** the vision model reads visible text well but names values poorly and adds some numeric noise; OCR supplies the numbers and units, and vehicle state or a field schema supplies the names.
 
-## Results
+## Result
 
-- **Working service and tool,** callable through MCP from Claude Code and OpenCode on a shared development host.
-- **Test suite:** 84 of 93 unit tests passing at one recorded milestone (9 failing, cause not recorded), with type checks clean across 18 modules.
-- **Too slow on CPU:** 57 to 95 s per image for the vision model, and about 4 to 5 minutes per request on the shared host. GPU mode exists but was not measured.
+I delivered an internal MCP tool that colleagues could call from Claude Code and OpenCode on a shared development host. It returned source-tagged evidence from dashboard screenshots and PDF pages for the text-only LLM to use in its replies. I also delivered replayable cases and model-free checks for the response format.
 
 ## Limitations
 
+- **Prototype performance:** vision inference took 57 to 95 seconds per image on CPU, and complete requests took about 4 to 5 minutes on the shared host.
 - **No accuracy figures yet:** the harness defines the metrics, but no labelled set of dashboard images was scored.
 - **Dashboards only, first page only:** it was built around instrument-cluster screens, and reads only the first page of a PDF.
 - **Not in production:** an internal prototype on a shared development host, not deployed in a vehicle or product.

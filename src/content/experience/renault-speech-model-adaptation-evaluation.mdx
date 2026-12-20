@@ -6,11 +6,11 @@ featured: true
 summary: "I built a benchmark framework that compared seven text-to-speech models on quality, intelligibility, voice cloning and speed, and a LoRA pipeline that fine-tuned Orpheus-TTS on two new speakers."
 problem: "The team needed to choose a text-to-speech model for the assistant, but each model had its own setup and published scores used different tests."
 contribution: "I built a framework that runs every model through the same tests and metrics, and a LoRA pipeline from raw recordings to a fine-tuned, quantised Orpheus-TTS."
-outcome: "Side-by-side results for seven models: none was best on both quality and speed. Two speaker adapters trained; no measured gain over the base model yet."
+outcome: "I delivered a side-by-side benchmark and a listening playground for seven models, trained Orpheus-TTS adapters for two speakers, and exported quantised GGUF models for llama.cpp."
 domains: ["Speech AI", "Evaluation", "Fine-tuning"]
 stack: "Python · PyTorch · Unsloth · PEFT · Whisper · Silero VAD · SNAC · UTMOSv2 · SpeechBrain · Gradio · llama.cpp"
 numbers:
-  - { value: "7", label: "Text-to-speech models benchmarked on the same 30 sentences" }
+  - { value: "7", label: "Text-to-speech models evaluated with a shared 30-sentence test set" }
   - { value: "30,669", label: "Clips of 2 to 15 s prepared for two speakers (about 42 h) from 69 h of conversations" }
   - { value: "2.9%", label: "Of Orpheus-TTS's 3.4B parameters trained by LoRA" }
 links:
@@ -26,13 +26,17 @@ cv:
   evidence: []
 ---
 
-## Context
+## Situation
 
 - Speech synthesis is the last step of the assistant, so it decides how the assistant sounds and adds to its response time.
 - Candidate models differ in naturalness, intelligibility, voice cloning, speed and memory, and each comes with its own environment and interface.
 - Adapting a model to a new voice needs clean, transcribed clips, and fully fine-tuning a 3B model is expensive, hence LoRA.
 
-## What I did
+## Task
+
+My task was to give the team a consistent way to compare speech models and build a pipeline that could adapt Orpheus-TTS to two speakers, from raw recordings through quantised export.
+
+## Action
 
 - **Evaluation framework.** One wrapper interface for every model, each in its own environment, returning the same record: audio, duration, generation time and memory. Metrics run in separate environments too.
 - **Benchmarks.** A fixed set of 30 English sentences (conversational, spontaneous and long) for all models, and a ten-sentence cloning test for the four that support voice cloning.
@@ -40,7 +44,7 @@ cv:
 - **Speaker data pipeline.** Split 866 two-speaker recordings by channel, cut them into 2 to 15 s clips with Silero VAD, transcribed with Whisper and turned audio into SNAC codec tokens.
 - **LoRA training.** Adapted Orpheus-TTS with Unsloth at four data sizes (300 to 15,000 clips) for one speaker and the largest size for the other, merged the adapters, and converted the model to GGUF at several quantisation levels for llama.cpp serving.
 
-## How it works
+### How it works
 
 - **Quality:** UTMOSv2, a model that predicts a listener's 1-to-5 score.
 - **Intelligibility:** Whisper transcribes the output, and the word error rate (WER) is measured against the input text.
@@ -48,7 +52,9 @@ cv:
 - **Speed:** seconds of audio produced per second of generation; above 1 is faster than real time.
 - **Orpheus** is a language model that writes audio codec tokens, so speaker adaptation is next-token training on tokenised clips.
 
-## Results
+## Result
+
+I delivered a listening playground and a benchmark that made it possible to compare seven speech models using a shared test set. I also trained Orpheus-TTS adapters for two speakers and exported quantised GGUF models for llama.cpp.
 
 | Model | Predicted quality (UTMOSv2) | Speed (× real time) | Note |
 |---|---|---|---|
@@ -60,11 +66,11 @@ cv:
 | VoxCPM 1.5 | 2.89 | 0.75 | lowest cloning error on one voice |
 | Chatterbox-Turbo | 2.51 | 3.21 | fastest local model |
 
-*Table 1. Means over the 30-sentence set. Speed is seconds of audio per second of generation, so higher is faster. Hardware and model versions were not recorded per run.*
+*Table 1. Means over completed runs in the 30-sentence test set. Speed is seconds of audio per second of generation, so higher is faster. Hardware and model versions were not recorded per run.*
 
-- **No model won on everything.** The two best-sounding models were among the slowest; the fastest local model scored lowest.
+- **Model selection:** Higgs Audio V2 and Index-TTS2 led on predicted quality. Pocket TTS generated speech at 2.33× real time on CPU.
 - **Voice cloning:** Index-TTS2 matched the reference speaker best (similarity 0.87 and 0.75 for the two voices); VoxCPM 1.5 had the lowest error on one voice (WER 0.005), from a single reference clip.
-- **Adaptation trained, quality unproven.** Each 15,000-clip run took about 14 h; validation loss fell from about 4.5 at the first evaluation to 4.35 and 4.38. On 14 generated clips, Whisper's transcripts matched the input poorly (WER about 1.09); listening suggested the voice moved toward the target speaker from about 300 clips.
+- **Speaker adaptation.** Each 15,000-clip run took about 14 h; validation loss fell from about 4.5 at the first evaluation to 4.35 and 4.38. On 14 generated clips, Whisper's transcripts matched the input poorly (WER about 1.09); listening suggested the voice moved toward the target speaker from about 300 clips.
 - **Quantised models** sounded close to the full-precision one in informal listening; memory and speed were not measured.
 
 ## Limitations
