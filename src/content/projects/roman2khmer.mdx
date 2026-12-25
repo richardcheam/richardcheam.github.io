@@ -6,7 +6,7 @@ order: 3
 headline: "A small CPU pipeline (about 27 MB in all) converts chat-style romanised Khmer into Khmer script with an 8.95% character error rate on LLM-written messages; real-chat accuracy is still unmeasured."
 question: "Can a small model turn Khmer typed in Latin letters, with no standard spelling, into the Khmer words the writer meant?"
 approach: "I trained a character Transformer that proposes Khmer spellings for each Latin word, a reverse model that rechecks them, and a Khmer word-pair model that picks one spelling per word from context."
-stack: "Python · PyTorch (training) · NumPy (inference) · FastAPI · Docker · Hugging Face"
+stack: "Python, PyTorch (training), NumPy (inference), FastAPI, Docker, Hugging Face"
 links:
   - { label: "Source code", url: "https://github.com/richardcheam/roman2khmer" }
   - { label: "Model on Hugging Face", url: "https://huggingface.co/ric912/roman2khmer" }

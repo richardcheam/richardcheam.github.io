@@ -6,7 +6,7 @@ order: 4
 headline: "A ByT5 LoRA adapter wrote acceptable Khmer spellings for 64% and 75% of unseen English words in two blinded samples; the small CPU model matched the reference for 16.7%."
 question: "Can a model write how an English word or name sounds in Khmer script, for names and loanwords that have no fixed spelling?"
 approach: "I trained two models on the same data: a small character Transformer from scratch that runs on CPU, and a LoRA adapter on ByT5-small that is slower but more accurate."
-stack: "Python · PyTorch · Transformers · NumPy · Hugging Face"
+stack: "Python, PyTorch, Transformers, NumPy, Hugging Face"
 links:
   - { label: "Source code", url: "https://github.com/richardcheam/khmer-transliterator" }
   - { label: "Small model", url: "https://huggingface.co/ric912/en-km-phonetic-transliterator" }

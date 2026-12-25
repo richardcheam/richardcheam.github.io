@@ -19,7 +19,7 @@ const groups = groupByEmployer(await publishedExperience());
     <div class="cv-experience-list">
       {groups.map(({ employer, studies }) => (
         <article class="premium-card cv-role-card" data-reveal>
-          <p class="card-meta">{dateRange(employer)} · {employer.name} · {employer.location}</p>
+          <p class="card-meta">{employer.name}, {employer.location} ({dateRange(employer)})</p>
           <h3 class="card-title">{employer.role}</h3>
           <p class="card-summary">{employer.scope}</p>
           {studies.length > 0 && (

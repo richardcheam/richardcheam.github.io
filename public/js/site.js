@@ -521,9 +521,9 @@
 
               if (filterCount) {
                 var noun = filterCount.getAttribute("data-filter-noun") || (filterCards.length === 1 ? "entry" : "entries");
-                filterCount.textContent = noun === "posts"
-                  ? "Showing " + matches + " of " + filterCards.length + " posts"
-                  : (matches === filterCards.length ? filterCards.length + " " + noun : matches + " of " + filterCards.length + " " + noun);
+                filterCount.textContent = matches === filterCards.length
+                  ? filterCards.length + " " + noun
+                  : "Showing " + matches + " of " + filterCards.length + " " + noun;
               }
             }
 

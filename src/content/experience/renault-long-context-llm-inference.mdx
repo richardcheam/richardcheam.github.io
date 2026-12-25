@@ -8,7 +8,7 @@ problem: "When many people send long requests at once, the system can run out of
 contribution: "I moved some request data to CPU memory, changed how the server schedules requests, and built a load test for both changes."
 outcome: "The tuned service reached 2,038 output tokens per second with 32 concurrent users and 8K-token prompts. Median time to first token was 0.79 seconds in that run."
 domains: ["LLM inference", "GPU systems", "Benchmarking"]
-stack: "vLLM · PyTorch · CUDA · FlashInfer · NCCL · Docker · DeepSeek-V4-Flash · 2× NVIDIA GH200"
+stack: "vLLM, PyTorch, CUDA, FlashInfer, NCCL, Docker, DeepSeek-V4-Flash, 2× NVIDIA GH200"
 numbers:
   - { value: "+32–82%", label: "Throughput over an earlier vanilla vLLM run, 8K and 32K prompts, 8 to 32 users (best run per point)" }
   - { value: "7.5 → 0.8 s", label: "Median time to first token with 8K prompts and 32 users" }

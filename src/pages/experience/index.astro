@@ -15,7 +15,7 @@ const groups = groupByEmployer(await publishedExperience());
             <p class="exp-employer__dates">{dateRange(employer)}</p>
             <h2>{employer.name}</h2>
             <p class="exp-employer__role">{employer.role}</p>
-            <p class="exp-employer__place">{employer.unit ? `${employer.unit} · ` : ""}{employer.location}</p>
+            <p class="exp-employer__place">{employer.unit ? `${employer.unit}, ` : ""}{employer.location}</p>
             <p class="exp-employer__scope">{employer.scope}</p>
             <ul class="exp-employer__domains" aria-label="Domains">
               {employer.domains.map((d) => <li class="tag">{d}</li>)}

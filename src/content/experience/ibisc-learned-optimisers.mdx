@@ -8,7 +8,7 @@ problem: "Finding the right settings for model training can take dozens of trial
 contribution: "I built the comparison benchmark and integrated VeLO into a library for training models with competing objectives."
 outcome: "On KMNIST, untuned VeLO averaged 97.24% accuracy across 10 runs against 96.79% for the best trial in a 50-trial AdamW search. With the same solver, VeLO produced a better set of trade-offs than default Adam on six multi-task datasets, as measured by hypervolume."
 domains: ["Optimisation", "Multi-objective learning", "Meta-learning"]
-stack: "JAX · Flax · Optax · PyTorch · PyLO · LibMOON · Optuna"
+stack: "JAX, Flax, Optax, PyTorch, PyLO, LibMOON, Optuna"
 numbers:
   - { value: "97.2%", label: "KMNIST accuracy of VeLO with no tuning, against 96.8% for tuned AdamW" }
   - { value: "1 run", label: "Per untuned VeLO fit: 1 h 18, compared with 7 h 06 for AdamW's 50-trial search on one RTX 3090" }

@@ -44,11 +44,11 @@ import SignatureMark from "../components/SignatureMark.astro";
     {post.data.series && <p class="blog-reading-order">Post {position} of {seriesPosts.length}</p>}
     <h1>{title}</h1>
     <div class="blog-meta-row">
-      <p class="blog-byline">{byline} <span aria-hidden="true">·</span> {read_time} read</p>
+      <p class="blog-byline">{byline}, {read_time} read</p>
     </div>
     {seriesPosts.length > 0 && (
       <details class="blog-series-nav">
-        <summary>Posts in this series <span>· {seriesPosts.length}</span></summary>
+        <summary>Posts in this series <span>({seriesPosts.length})</span></summary>
         <nav aria-label="Posts in this series">
           <ol>
             {seriesPosts.map((p, i) => {
@@ -80,10 +80,10 @@ import SignatureMark from "../components/SignatureMark.astro";
     )}
     {(prev || next || prevPartPost || nextPartPost) && (
       <nav class="blog-prev-next" aria-label="Series navigation">
-        {prev ? <a class="blog-prev-next__prev" href={`/blog/${prev.id}/`} rel="prev"><span>← Previous · Post {position - 1}</span>{prev.data.title}</a>
-          : prevPartPost ? <a class="blog-prev-next__prev" href={`/blog/${prevPartPost.id}/`} rel="prev"><span>← Previous part · {prevPart!.topic}</span>{prevPartPost.data.title}</a> : <span />}
-        {next ? <a class="blog-prev-next__next" href={`/blog/${next.id}/`} rel="next"><span>Next · Post {position + 1} →</span>{next.data.title}</a>
-          : nextPartPost && <a class="blog-prev-next__next" href={`/blog/${nextPartPost.id}/`} rel="next"><span>Next part · {nextPart!.topic} →</span>{nextPartPost.data.title}</a>}
+        {prev ? <a class="blog-prev-next__prev" href={`/blog/${prev.id}/`} rel="prev"><span>← Previous (post {position - 1})</span>{prev.data.title}</a>
+          : prevPartPost ? <a class="blog-prev-next__prev" href={`/blog/${prevPartPost.id}/`} rel="prev"><span>← Previous part ({prevPart!.topic})</span>{prevPartPost.data.title}</a> : <span />}
+        {next ? <a class="blog-prev-next__next" href={`/blog/${next.id}/`} rel="next"><span>Next (post {position + 1}) →</span>{next.data.title}</a>
+          : nextPartPost && <a class="blog-prev-next__next" href={`/blog/${nextPartPost.id}/`} rel="next"><span>Next part ({nextPart!.topic}) →</span>{nextPartPost.data.title}</a>}
       </nav>
     )}
     <p class="post-seal"><SignatureMark class="post-seal__mark" label="Richard Cheam" painted /></p>

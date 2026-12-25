@@ -25,7 +25,7 @@ export const typeLabel = (key: string, long = false) => {
   const t = reviewTypes.find((t) => t.key === key);
   return t ? (long ? t.long_label : t.label) : key;
 };
-export const topicLabels = (keys: string[], sep = " · ") => keys.map((k) => reviewTopics.find((t) => t.key === k)?.label ?? k).join(sep);
+export const topicLabels = (keys: string[], sep = ", ") => keys.map((k) => reviewTopics.find((t) => t.key === k)?.label ?? k).join(sep);
 
 // Liquid's date filter with "%d %b %Y" in UTC, e.g. "03 Oct 2026".
 export const shortDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });

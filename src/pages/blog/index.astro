@@ -36,7 +36,7 @@ const position = (p: (typeof posts)[number]) => {
 
   <section class="blog-index" aria-labelledby="blog-index-title">
     <header class="blog-archive-head">
-      <h2 id="blog-index-title">All posts <span>· {posts.length}</span></h2>
+      <h2 id="blog-index-title">All posts</h2>
 
     </header>
 
@@ -62,7 +62,7 @@ const position = (p: (typeof posts)[number]) => {
       </p>
     ))}
 
-    <p class="blog-filter-count" data-filter-count data-filter-noun="posts" aria-live="polite">Showing {posts.length} of {posts.length} posts</p>
+    <p class="blog-filter-count" data-filter-count data-filter-noun="posts" aria-live="polite">{posts.length} posts</p>
 
     {posts.length > 0 ? (
       <>

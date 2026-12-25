@@ -31,7 +31,7 @@ const filterText = [r.data.title, tLabel, r.data.org ?? "", r.data.authors ?? ""
   {!compact && <p class="review-card__summary">{truncate(excerpt, 170)}</p>}
   {!compact && <span class="review-card__emblem" set:html={emblemSvg(r.body ?? "", "reviews", "reviews")} />}
   <p class="review-card__foot">
-    <span>{r.data.org ? `${r.data.org} · ` : ""}{shortDate(r.data.date)}</span>
+    <span>{r.data.org ? `${r.data.org}, ` : ""}{shortDate(r.data.date)}</span>
     {!compact && <span>{readMinutes(r)} min</span>}
   </p>
 </a>

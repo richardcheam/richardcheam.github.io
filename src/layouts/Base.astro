@@ -108,7 +108,7 @@ import SignatureMark from "../components/SignatureMark.astro";
           {experienceGroups.map(({ employer, studies }) => (
             <div class="mega-col">
               <h3><a href={`/experience/#${employer.key}`}>{employer.name}</a></h3>
-              <p class="mega-topic__label">{employer.role} · {dateRange(employer)}</p>
+              <p class="mega-topic__label">{employer.role} ({dateRange(employer)})</p>
               {studies.map((s) => <a href={experienceUrl(s.id)}>{s.data.title}</a>)}
             </div>
           ))}
@@ -121,7 +121,7 @@ import SignatureMark from "../components/SignatureMark.astro";
         </section>
         <section class="mega-panel mega-panel--topics" data-mega-panel="blog">
           <div class="mega-col mega-col--list">
-            <a class="mega-primary-link mega-primary-link--root" href="/blog/">All posts · {megaPosts.length}</a>
+            <a class="mega-primary-link mega-primary-link--root" href="/blog/">All posts ({megaPosts.length})</a>
             {latest && (
               <div class="mega-latest">
                 <p class="mega-latest__label">Latest</p>
@@ -132,7 +132,7 @@ import SignatureMark from "../components/SignatureMark.astro";
           <div class="mega-topics">
             {topics.map((t) => (
               <div class="mega-col mega-topic">
-                <h3><a href={`/blog/?series=${t.key}#blog-filters`}>{t.topic} <span class="mega-topic__count">· {t.total} {t.total === 1 ? "post" : "posts"}</span></a></h3>
+                <h3><a href={`/blog/?series=${t.key}#blog-filters`}>{t.topic} <span class="mega-topic__count">({t.total} {t.total === 1 ? "post" : "posts"})</span></a></h3>
                 {t.total > MEGA_SHOWN && <p class="mega-topic__label">{t.course ? "Start with" : "Newest"}</p>}
                 <ol class="mega-topic__list">
                   {t.shown.map(({ p, n }) => (
